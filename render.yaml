@@ -1,0 +1,29 @@
+# Render Blueprint. Render has no managed MySQL, so point DB_* at an external MySQL 8
+# (e.g. Aiven, TiDB Cloud, PlanetScale-compatible, or a Railway MySQL with public networking).
+services:
+  - type: web
+    name: cargotrace
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_KEY
+        sync: false          # php artisan key:generate --show
+      - key: APP_URL
+        sync: false          # https://your-service.onrender.com
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: SEED_DEMO
+        value: "true"
+      - key: SHOW_DEMO_ACCOUNTS
+        value: "true"
