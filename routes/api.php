@@ -15,7 +15,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
 
-    Route::apiResource('shipments', ShipmentController::class);
+    Route::apiResource('shipments', \App\Http\Controllers\Api\ShipmentController::class)
+    ->names('api.shipments');
     Route::get('/shipments/{shipment}/tracking', [TrackingController::class, 'index']);
     Route::post('/shipments/{shipment}/tracking', [TrackingController::class, 'store']);
     Route::get('/shipments/{shipment}/exceptions', [ExceptionController::class, 'index']);
