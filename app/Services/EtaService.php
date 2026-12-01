@@ -15,35 +15,44 @@ use Carbon\CarbonInterface;
 class EtaService
 {
     /** @return array{hours: float, severity: ?Severity, reason: ?string} */
-    public function calculate(CarbonInterface $expected, ?CarbonInterface $eta): array
+    public function calculate(CarbonInterface $expected, ?CarbonInterface $eta, ?string $scenarioGroup = null): array
     {
         if ($eta === null || $eta->lessThanOrEqualTo($expected)) {
             return ['hours' => 0.0, 'severity' => null, 'reason' => null];
         }
 
         $hours = round($expected->diffInMinutes($eta, true) / 60, 2);
-        $severity = $this->severityFor($hours);
-        $low = config('cargotrace.delay.low_max');
-        $medium = config('cargotrace.delay.medium_max');
+        $scenario = $scenarioGroup ? config('cargotrace.scenarios.'.$scenarioGroup, []) : [];
+        $low = (float) ($scenario['low_max'] ?? config('cargotrace.delay.low_max'));
+        $threshold = (float) ($scenario['threshold_hours'] ?? config('cargotrace.delay.medium_max'));
+        $severity = match (true) {
+            $hours <= $low => Severity::Low,
+            $hours <= $threshold => Severity::Medium,
+            default => Severity::High,
+        };
+        $trigger = $hours >= $threshold ? 'reached' : 'not reached';
 
         $reason = sprintf(
-            'ETA %s is %s h after expected arrival %s => %s (rule: LOW <= %s h, MEDIUM <= %s h, HIGH > %s h).',
+            'ETA %s is %s h after expected arrival %s => %s (scenario trigger: %s h, %s; severity: LOW <= %s h, MEDIUM <= %s h, HIGH > %s h).',
             $eta->format('Y-m-d H:i'), $this->fmt($hours), $expected->format('Y-m-d H:i'),
-            $severity->value, $this->fmt($low), $this->fmt($medium), $this->fmt($medium),
+            $severity->value, $this->fmt($threshold), $trigger, $this->fmt($low), $this->fmt($threshold), $this->fmt($threshold),
         );
 
         return ['hours' => $hours, 'severity' => $severity, 'reason' => $reason];
     }
 
-    public function severityFor(float $hours): ?Severity
+    public function severityFor(float $hours, ?string $scenarioGroup = null): ?Severity
     {
         if ($hours <= 0) {
             return null;
         }
 
+        $scenario = $scenarioGroup ? config('cargotrace.scenarios.'.$scenarioGroup, []) : [];
+        $low = (float) ($scenario['low_max'] ?? config('cargotrace.delay.low_max'));
+        $threshold = (float) ($scenario['threshold_hours'] ?? config('cargotrace.delay.medium_max'));
         return match (true) {
-            $hours <= config('cargotrace.delay.low_max') => Severity::Low,
-            $hours <= config('cargotrace.delay.medium_max') => Severity::Medium,
+            $hours <= $low => Severity::Low,
+            $hours <= $threshold => Severity::Medium,
             default => Severity::High,
         };
     }
@@ -57,7 +66,7 @@ class EtaService
             $eta = $shipment->status === ShipmentStatus::Delivered
                 ? ($shipment->actual_arrival ?? $shipment->estimated_arrival)
                 : $shipment->estimated_arrival;
-            $result = $this->calculate($shipment->expected_arrival, $eta);
+            $result = $this->calculate($shipment->expected_arrival, $eta, $shipment->scenario_group ?? 'GROUP_B');
         }
 
         $shipment->delay_hours = $result['hours'];

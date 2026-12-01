@@ -19,13 +19,14 @@
         <h3>Shipment details</h3>
         <dl class="dl">
             <dt>Customer</dt><dd>{{ $shipment->customer->name }}@if($shipment->customer->company) · {{ $shipment->customer->company }}@endif</dd>
+            <dt>Group scenario</dt><dd>{{ config('cargotrace.scenarios.'.$shipment->scenario_group.'.label', $shipment->scenario_group) }} · {{ config('cargotrace.scenarios.'.$shipment->scenario_group.'.threshold_hours', 18) }}h threshold</dd>
             <dt>Transport</dt><dd>@include('partials.pill', ['v' => $shipment->transport_mode]) {{ $shipment->transport_mode?->label() }} · {{ $shipment->carrier->name }}</dd>
             <dt>Cargo</dt><dd>{{ $shipment->cargo_type }} · {{ number_format($shipment->weight_kg, 2) }} kg · {{ number_format($shipment->volume_cbm, 2) }} CBM</dd>
-            <dt>Expected departure</dt><dd>{{ $shipment->expected_departure->format('d M Y H:i') }}</dd>
-            <dt>Expected arrival</dt><dd>{{ $shipment->expected_arrival->format('d M Y H:i') }}</dd>
-            <dt>Estimated arrival</dt><dd>{{ $shipment->estimated_arrival?->format('d M Y H:i') ?? '—' }}</dd>
-            @if ($shipment->actual_arrival)<dt>Actual arrival</dt><dd>{{ $shipment->actual_arrival->format('d M Y H:i') }}</dd>@endif
-            <dt>Delay</dt><dd>@if ($shipment->isDelayed()){{ rtrim(rtrim(number_format($shipment->delay_hours, 2), '0'), '.') }} h @include('partials.pill', ['v' => $shipment->delay_severity])@else On time @endif</dd>
+            <dt>Expected departure</dt><dd>{{ $shipment->expected_departure->copy()->timezone($shipment->origin->timezone ?: 'UTC')->format('d M Y H:i') }} {{ $shipment->origin->timezone ?: 'UTC' }}</dd>
+            <dt>Expected arrival</dt><dd>{{ $shipment->expected_arrival->copy()->timezone($shipment->destination->timezone ?: 'UTC')->format('d M Y H:i') }} {{ $shipment->destination->timezone ?: 'UTC' }}</dd>
+            <dt>Estimated arrival</dt><dd>{{ $shipment->estimated_arrival?->copy()->timezone($shipment->destination->timezone ?: 'UTC')->format('d M Y H:i') ?? '—' }} {{ $shipment->estimated_arrival ? ($shipment->destination->timezone ?: 'UTC') : '' }}</dd>
+            @if ($shipment->actual_arrival)<dt>Actual arrival</dt><dd>{{ $shipment->actual_arrival->copy()->timezone($shipment->destination->timezone ?: 'UTC')->format('d M Y H:i') }} {{ $shipment->destination->timezone ?: 'UTC' }}</dd>@endif
+            <dt>Delay</dt><dd>@if ($shipment->isDelayed()){{ rtrim(rtrim(number_format($shipment->delay_hours, 2), '0'), '.') }} h @include('partials.pill', ['v' => $shipment->delay_severity])@elseif($shipment->delay_hours > 0)Below threshold · {{ rtrim(rtrim(number_format($shipment->delay_hours, 2), '0'), '.') }} h@else On time @endif</dd>
             <dt>Current location</dt><dd>{{ $current ? ($current->location_name ?: 'Unnamed').' · '.number_format($current->latitude, 3).', '.number_format($current->longitude, 3).' · '.$current->occurred_at->format('d M H:i') : '—' }}</dd>
             <dt>Weather there</dt><dd id="weather" class="sub">Loading…</dd>
         </dl>
@@ -71,7 +72,7 @@
             @foreach ($shipment->trackingEvents as $e)
             <li class="{{ $e->is_exception ? 'exc' : '' }} {{ $loop->last ? 'last' : '' }}">
                 <div class="t-type">{{ str_replace('_', ' ', $e->event_type) }}</div>
-                <div class="t-meta">{{ $e->occurred_at->format('d M Y H:i') }} · {{ $e->location_name ?: 'Location n/a' }}@if($e->latitude) ({{ number_format($e->latitude, 2) }}, {{ number_format($e->longitude, 2) }})@endif</div>
+                <div class="t-meta">{{ $e->occurred_at->copy()->timezone('UTC')->format('d M Y H:i') }} UTC · {{ $e->location_name ?: 'Location n/a' }}@if($e->latitude) ({{ number_format($e->latitude, 2) }}, {{ number_format($e->longitude, 2) }})@endif</div>
                 @if ($e->description)<div>{{ $e->description }}</div>@endif
                 <div class="t-meta">by {{ $e->creator?->name ?? 'system' }}</div>
             </li>
@@ -107,7 +108,7 @@
         <h3>Report exception</h3>
         <form method="POST" action="{{ route('exceptions.store', $shipment) }}" style="display:grid;gap:10px">
             @csrf
-            <div><label>Type</label><select name="type" required>@foreach ($exceptionTypes as $t)<option value="{{ $t->value }}">{{ $t->value }}</option>@endforeach</select></div>
+            <div><label>Type</label><select name="type" required>@foreach ($exceptionTypes as $t)<option value="{{ $t->value }}" @selected($t->value === config('cargotrace.scenarios.'.$shipment->scenario_group.'.exception'))>{{ $t->value }}</option>@endforeach</select></div>
             <div><label>Severity</label><select name="severity" required>@foreach ($severities as $s)<option value="{{ $s->value }}">{{ $s->value }}</option>@endforeach</select></div>
             <div><label>Description</label><textarea name="description" rows="2"></textarea></div>
             <button class="btn danger" type="submit">Report exception</button>

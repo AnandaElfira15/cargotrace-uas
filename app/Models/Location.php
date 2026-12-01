@@ -12,7 +12,7 @@ class Location extends Model
 
     public const TYPES = ['PORT', 'AIRPORT', 'WAREHOUSE', 'CITY'];
 
-    protected $fillable = ['name', 'city', 'country', 'type', 'latitude', 'longitude'];
+    protected $fillable = ['name', 'city', 'country', 'country_code', 'continent', 'timezone', 'type', 'latitude', 'longitude'];
 
     protected function casts(): array
     {

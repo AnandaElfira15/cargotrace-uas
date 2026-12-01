@@ -21,6 +21,7 @@ class ShipmentFactory extends Factory
 
         return [
             'shipment_number' => 'CT-'.now()->format('ym').'-'.fake()->unique()->numerify('####'),
+            'scenario_group' => 'GROUP_B',
             'transport_mode' => 'SEA',
             'customer_id' => User::factory()->customer(),
             'carrier_id' => Carrier::factory(),

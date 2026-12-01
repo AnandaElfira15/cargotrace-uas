@@ -124,6 +124,30 @@ class TrackingTest extends TestCase
         $this->assertNull($s->fresh()->delay_severity);
     }
 
+    public function test_delay_notification_waits_until_the_scenario_threshold_is_reached(): void
+    {
+        $expected = now()->addDays(10)->startOfMinute();
+        $shipment = Shipment::factory()->status(ShipmentStatus::InTransit)->create([
+            'scenario_group' => 'GROUP_B',
+            'expected_arrival' => $expected,
+            'estimated_arrival' => $expected,
+        ]);
+        Sanctum::actingAs(User::factory()->operator()->create());
+
+        $this->event($shipment, 'CHECKPOINT', now()->subMinute(), [
+            'estimated_arrival' => $expected->copy()->addHours(17)->toDateTimeString(),
+        ])->assertCreated();
+        $this->assertEquals(17.0, $shipment->fresh()->delay_hours);
+        $this->assertFalse($shipment->fresh()->isDelayed());
+        $this->assertDatabaseMissing('notifications', ['user_id' => $shipment->customer_id, 'type' => 'delay']);
+
+        $this->event($shipment, 'CHECKPOINT', now(), [
+            'estimated_arrival' => $expected->copy()->addHours(18)->toDateTimeString(),
+        ])->assertCreated();
+        $this->assertTrue($shipment->fresh()->isDelayed());
+        $this->assertDatabaseHas('notifications', ['user_id' => $shipment->customer_id, 'type' => 'delay']);
+    }
+
     public function test_current_location_comes_from_latest_event_with_coordinates(): void
     {
         $s = Shipment::factory()->status(ShipmentStatus::PickedUp)->create();

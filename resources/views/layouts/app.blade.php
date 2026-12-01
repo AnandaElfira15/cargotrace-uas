@@ -38,6 +38,7 @@
         <a class="nav {{ request()->routeIs('audit.*') ? 'on' : '' }}" href="{{ route('audit.index') }}"><b></b>Audit Log</a>
         <a class="nav {{ request()->routeIs('users.*') ? 'on' : '' }}" href="{{ route('users.index') }}"><b></b>Users</a>
     @endif
+    <div id="lang-slot" class="sidebar-language" aria-label="Language selection"></div>
 
     <div class="user">
         <div class="av">{{ strtoupper(mb_substr($u->name, 0, 2)) }}</div>
@@ -64,6 +65,8 @@
     @yield('content')
 </main>
 <script src="{{ asset('js/app.js') }}" defer></script>
+
 @stack('scripts')
+<script src="{{ asset('js/i18n.js') }}" defer></script>
 </body>
 </html>

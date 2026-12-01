@@ -6,16 +6,17 @@
 
     <div class="form-grid">
         <div><label>Customer</label><select name="customer_id" required><option value="">Select…</option>@foreach ($customers as $c)<option value="{{ $c->id }}" @selected(old('customer_id', $shipment->customer_id) == $c->id)>{{ $c->name }} @if($c->company)({{ $c->company }})@endif</option>@endforeach</select></div>
+        <div><label>Group scenario</label><select name="scenario_group" id="scenario_group" required>@foreach (config('cargotrace.scenarios') as $key => $scenario)<option value="{{ $key }}" @selected(old('scenario_group', $shipment->scenario_group ?? 'GROUP_B') === $key)>{{ $scenario['label'] }} · {{ $scenario['threshold_hours'] }}h</option>@endforeach</select><div class="sub">The selected group controls the route, KPI and delay trigger.</div></div>
         <div><label>Transport mode</label><select name="transport_mode" id="mode" required>@foreach (\App\Enums\TransportMode::cases() as $m)<option value="{{ $m->value }}" @selected(old('transport_mode', $shipment->transport_mode?->value ?? 'SEA') === $m->value)>{{ $m->label() }}</option>@endforeach</select></div>
         <div><label>Carrier</label><select name="carrier_id" id="carrier" required><option value="">Select…</option>@foreach ($carriers as $c)<option value="{{ $c->id }}" data-mode="{{ $c->transport_mode?->value }}" @selected(old('carrier_id', $shipment->carrier_id) == $c->id)>{{ $c->name }}</option>@endforeach</select></div>
-        <div><label>Origin</label><select name="origin_id" id="origin" required><option value="">Select…</option>@foreach ($locations as $l)<option value="{{ $l->id }}" data-type="{{ $l->type }}" @selected(old('origin_id', $shipment->origin_id) == $l->id)>{{ $l->name }}, {{ $l->country }}</option>@endforeach</select></div>
-        <div><label>Destination</label><select name="destination_id" id="dest" required><option value="">Select…</option>@foreach ($locations as $l)<option value="{{ $l->id }}" data-type="{{ $l->type }}" @selected(old('destination_id', $shipment->destination_id) == $l->id)>{{ $l->name }}, {{ $l->country }}</option>@endforeach</select></div>
+        <div><label>Origin</label><select name="origin_id" id="origin" required><option value="">Select…</option>@foreach ($locations as $l)<option value="{{ $l->id }}" data-type="{{ $l->type }}" data-country="{{ strtolower($l->country) }}" data-continent="{{ $l->continent }}" @selected(old('origin_id', $shipment->origin_id) == $l->id)>{{ $l->name }}, {{ $l->country }}</option>@endforeach</select></div>
+        <div><label>Destination</label><select name="destination_id" id="dest" required><option value="">Select…</option>@foreach ($locations as $l)<option value="{{ $l->id }}" data-type="{{ $l->type }}" data-country="{{ strtolower($l->country) }}" data-continent="{{ $l->continent }}" @selected(old('destination_id', $shipment->destination_id) == $l->id)>{{ $l->name }}, {{ $l->country }}</option>@endforeach</select></div>
         <div><label>Cargo type</label><input name="cargo_type" value="{{ old('cargo_type', $shipment->cargo_type) }}" required maxlength="60"></div>
         <div><label>Weight (kg)</label><input type="number" step="0.01" min="0.01" name="weight_kg" value="{{ old('weight_kg', $shipment->weight_kg) }}" required></div>
         <div><label>Volume (CBM)</label><input type="number" step="0.01" min="0.01" name="volume_cbm" value="{{ old('volume_cbm', $shipment->volume_cbm) }}" required></div>
         <div><label>Expected departure</label><input type="datetime-local" name="expected_departure" value="{{ $dt('expected_departure') }}" required></div>
         <div><label>Expected arrival</label><input type="datetime-local" name="expected_arrival" value="{{ $dt('expected_arrival') }}" required></div>
-        <div><label>Estimated arrival (ETA)</label><input type="datetime-local" name="estimated_arrival" value="{{ $dt('estimated_arrival') }}"><div class="sub">Leave empty to use the expected arrival. A later ETA triggers the delay rule.</div></div>
+        <div><label>Estimated arrival (ETA)</label><input type="datetime-local" name="estimated_arrival" value="{{ $dt('estimated_arrival') }}"><div class="sub">Leave empty to use the expected arrival. The selected scenario threshold determines when a delay is flagged.</div></div>
     </div>
 
     <div>
@@ -56,10 +57,23 @@
     }
     function applyMode() {
         var m = document.getElementById('mode').value;
+        var scenario = document.getElementById('scenario_group').value;
+        var seaCountries = ['indonesia', 'singapore', 'malaysia', 'thailand', 'philippines', 'vietnam', 'cambodia', 'laos', 'myanmar', 'brunei', 'timor-leste'];
         limit('carrier', function (o) { return o.dataset.mode === m; });
-        ['origin', 'dest'].forEach(function (id) { limit(id, function (o) { return TYPES[m].indexOf(o.dataset.type) > -1; }); });
+        ['origin', 'dest'].forEach(function (id) {
+            limit(id, function (o) {
+                if (TYPES[m].indexOf(o.dataset.type) === -1) return false;
+                var country = (o.dataset.country || '').toLowerCase();
+                var continent = o.dataset.continent || '';
+                if (scenario === 'GROUP_A') return id === 'origin' ? (seaCountries.indexOf(country) > -1 || !country) : (continent === 'Europe' || !continent);
+                if (scenario === 'GROUP_B') return id === 'origin' ? (continent === 'Asia' || !continent) : (continent === 'North America' || !continent);
+                if (scenario === 'GROUP_C') return id === 'origin' ? (seaCountries.indexOf(country) > -1 || !country) : (country === 'australia' || !country);
+                return true;
+            });
+        });
     }
     document.getElementById('mode').addEventListener('change', applyMode);
+    document.getElementById('scenario_group').addEventListener('change', applyMode);
     applyMode();
     box.addEventListener('click', function (e) {
         if (e.target.classList.contains('rm-item') && box.querySelectorAll('.item-row').length > 1) e.target.closest('.item-row').remove();

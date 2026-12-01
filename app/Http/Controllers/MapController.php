@@ -20,6 +20,7 @@ class MapController extends Controller
         $shipments = Shipment::query()->visibleTo($request->user())
             ->whereNotIn('status', [ShipmentStatus::Cancelled->value])
             ->when($request->query('status'), fn ($q, $v) => $q->where('status', $v))
+            ->when($request->query('scenario_group'), fn ($q, $v) => $q->where('scenario_group', $v))
             ->with(['origin', 'destination'])->orderByDesc('id')->limit(40)->get();
 
         return response()->json($shipments->map(fn ($s) => $service->mapPayload($s))->values());

@@ -38,7 +38,12 @@ class TrackingService
     {
         return DB::transaction(function () use ($shipment, $data, $actor) {
             $shipment = Shipment::whereKey($shipment->id)->lockForUpdate()->firstOrFail();
-            $before = ['status' => $shipment->status->value, 'delay_hours' => $shipment->delay_hours, 'severity' => $shipment->delay_severity?->value];
+            $before = [
+                'status' => $shipment->status->value,
+                'delay_hours' => $shipment->delay_hours,
+                'severity' => $shipment->delay_severity?->value,
+                'is_delayed' => $shipment->isDelayed(),
+            ];
 
             if ($shipment->status->isTerminal()) {
                 $this->fail('event_type', "Shipment is {$shipment->status->value}; no further events can be added.");
@@ -134,10 +139,10 @@ class TrackingService
             $this->notifications->notifyCustomer($shipment, 'status', "{$no} is now {$newStatus->value}");
         }
 
-        $becameDelayed = $before['delay_hours'] <= 0 && $shipment->delay_hours > 0;
-        $worse = $shipment->delay_severity && ($before['severity'] === null
+        $becameDelayed = ! $before['is_delayed'] && $shipment->isDelayed();
+        $worse = $shipment->isDelayed() && $shipment->delay_severity && ($before['severity'] === null
             || \App\Enums\Severity::from($before['severity'])->weight() < $shipment->delay_severity->weight());
-        if ($becameDelayed || ($shipment->delay_hours > 0 && $worse)) {
+        if ($becameDelayed || $worse) {
             $this->notifications->notifyCustomer($shipment, 'delay', "{$no} is delayed ({$shipment->delay_severity->value})", $shipment->delay_reason);
             if ($shipment->delay_severity->value === 'HIGH') {
                 $this->notifications->notifyAdmins($shipment, 'delay', "{$no} HIGH delay", $shipment->delay_reason);

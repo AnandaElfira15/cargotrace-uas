@@ -19,7 +19,7 @@ class Shipment extends Model
     public const SORTABLE = ['shipment_number', 'status', 'expected_arrival', 'delay_hours', 'created_at'];
 
     protected $fillable = [
-        'shipment_number', 'transport_mode', 'customer_id', 'carrier_id', 'origin_id', 'destination_id', 'created_by',
+        'shipment_number', 'scenario_group', 'transport_mode', 'customer_id', 'carrier_id', 'origin_id', 'destination_id', 'created_by',
         'cargo_type', 'weight_kg', 'volume_cbm', 'expected_departure', 'expected_arrival',
         'estimated_arrival', 'actual_arrival', 'status', 'delay_hours', 'delay_severity', 'delay_reason',
     ];
@@ -86,9 +86,47 @@ class Shipment extends Model
         return $this->hasMany(ShipmentException::class);
     }
 
+    public function delayThresholdHours(): float
+    {
+        return (float) config('cargotrace.scenarios.'.$this->scenario_group.'.threshold_hours', config('cargotrace.delay.medium_max', 18));
+    }
+
     public function isDelayed(): bool
     {
-        return $this->delay_hours > 0 && $this->status !== ShipmentStatus::Cancelled;
+        return $this->delay_hours >= $this->delayThresholdHours()
+            && $this->status !== ShipmentStatus::Cancelled;
+    }
+
+    /** Scope shipments whose scenario-specific delay threshold has been reached. */
+    public function scopeDelayed(Builder $query): Builder
+    {
+        return $query->where('status', '!=', ShipmentStatus::Cancelled->value)
+            ->where(function (Builder $group) {
+                foreach (config('cargotrace.scenarios', []) as $key => $scenario) {
+                    $threshold = (float) ($scenario['threshold_hours'] ?? config('cargotrace.delay.medium_max', 18));
+                    $group->orWhere(function (Builder $part) use ($key, $threshold) {
+                        $part->where('scenario_group', $key)->where('delay_hours', '>=', $threshold);
+                    });
+                }
+            });
+    }
+
+    /** Scope shipments that have not reached their scenario-specific delay threshold. */
+    public function scopeNotDelayed(Builder $query): Builder
+    {
+        return $query->where(function (Builder $group) {
+            $group->where('status', ShipmentStatus::Cancelled->value);
+            foreach (config('cargotrace.scenarios', []) as $key => $scenario) {
+                $threshold = (float) ($scenario['threshold_hours'] ?? config('cargotrace.delay.medium_max', 18));
+                $group->orWhere(function (Builder $part) use ($key, $threshold) {
+                    $part->where('scenario_group', $key)->where('delay_hours', '<', $threshold);
+                });
+            }
+            $fallback = (float) config('cargotrace.delay.medium_max', 18);
+            $group->orWhere(function (Builder $part) use ($fallback) {
+                $part->whereNull('scenario_group')->where('delay_hours', '<', $fallback);
+            });
+        });
     }
 
     /** Current location = newest tracking event that carries coordinates. */
@@ -110,6 +148,7 @@ class Shipment extends Model
         $query->when($f['q'] ?? null, fn ($q, $v) => $q->where('shipment_number', 'like', '%'.trim($v).'%'))
             ->when($f['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
             ->when($f['transport_mode'] ?? null, fn ($q, $v) => $q->where('transport_mode', $v))
+            ->when($f['scenario_group'] ?? null, fn ($q, $v) => $q->where('scenario_group', $v))
             ->when($f['carrier_id'] ?? null, fn ($q, $v) => $q->where('carrier_id', $v))
             ->when($f['origin_id'] ?? null, fn ($q, $v) => $q->where('origin_id', $v))
             ->when($f['destination_id'] ?? null, fn ($q, $v) => $q->where('destination_id', $v))
@@ -117,9 +156,9 @@ class Shipment extends Model
             ->when($f['to'] ?? null, fn ($q, $v) => $q->whereDate('expected_arrival', '<=', $v));
 
         if (($f['delayed'] ?? null) === 'yes') {
-            $query->where('delay_hours', '>', 0)->where('status', '!=', ShipmentStatus::Cancelled->value);
+            $query->delayed();
         } elseif (($f['delayed'] ?? null) === 'no') {
-            $query->where('delay_hours', '<=', 0);
+            $query->notDelayed();
         }
 
         $sort = in_array($f['sort'] ?? null, self::SORTABLE, true) ? $f['sort'] : 'created_at';

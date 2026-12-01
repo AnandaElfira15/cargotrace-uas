@@ -18,6 +18,7 @@ class ShipmentTest extends TestCase
     private function payload(array $override = []): array
     {
         return array_merge([
+            'scenario_group' => 'GROUP_B',
             'customer_id' => User::factory()->customer()->create()->id,
             'carrier_id' => Carrier::factory()->create()->id,
             'origin_id' => Location::factory()->create()->id,
@@ -42,6 +43,56 @@ class ShipmentTest extends TestCase
         $this->assertDatabaseHas('tracking_events', ['event_type' => 'CREATED', 'shipment_id' => $res->json('data.id')]);
         $this->assertDatabaseHas('audit_logs', ['action' => 'shipment.created']);
         $this->assertDatabaseCount('shipment_items', 1);
+    }
+
+    public function test_scenario_threshold_is_the_delay_trigger_boundary(): void
+    {
+        $a = Shipment::factory()->create(['scenario_group' => 'GROUP_A', 'delay_hours' => 11.99]);
+        $b = Shipment::factory()->create(['scenario_group' => 'GROUP_B', 'delay_hours' => 17.99]);
+        $c = Shipment::factory()->create(['scenario_group' => 'GROUP_C', 'delay_hours' => 23.99]);
+        $aTriggered = Shipment::factory()->create(['scenario_group' => 'GROUP_A', 'delay_hours' => 12]);
+        $bTriggered = Shipment::factory()->create(['scenario_group' => 'GROUP_B', 'delay_hours' => 18]);
+        $cTriggered = Shipment::factory()->create(['scenario_group' => 'GROUP_C', 'delay_hours' => 24]);
+
+        $this->assertFalse($a->isDelayed());
+        $this->assertFalse($b->isDelayed());
+        $this->assertFalse($c->isDelayed());
+        $this->assertTrue($aTriggered->isDelayed());
+        $this->assertTrue($bTriggered->isDelayed());
+        $this->assertTrue($cTriggered->isDelayed());
+        $this->assertSame(3, Shipment::query()->delayed()->count());
+        $this->assertSame(3, Shipment::query()->notDelayed()->count());
+    }
+
+    public function test_all_three_scenario_routes_are_supported_and_validated(): void
+    {
+        Sanctum::actingAs(User::factory()->operator()->create());
+
+        $routes = [
+            ['GROUP_A', ['country' => 'Indonesia', 'continent' => 'Asia'], ['country' => 'Germany', 'continent' => 'Europe']],
+            ['GROUP_B', ['country' => 'Singapore', 'continent' => 'Asia'], ['country' => 'United States', 'continent' => 'North America']],
+            ['GROUP_C', ['country' => 'Malaysia', 'continent' => 'Asia'], ['country' => 'Australia', 'continent' => 'Oceania']],
+        ];
+
+        foreach ($routes as [$scenario, $originData, $destinationData]) {
+            $origin = Location::factory()->create($originData);
+            $destination = Location::factory()->create($destinationData);
+            $this->postJson('/api/shipments', $this->payload([
+                'scenario_group' => $scenario,
+                'origin_id' => $origin->id,
+                'destination_id' => $destination->id,
+            ]))->assertCreated()->assertJsonPath('data.scenario_group', $scenario);
+        }
+
+        $asiaOrigin = Location::factory()->create(['country' => 'Indonesia', 'continent' => 'Asia']);
+        $europeDestination = Location::factory()->create(['country' => 'Germany', 'continent' => 'Europe']);
+        $this->postJson('/api/shipments', $this->payload([
+            'scenario_group' => 'GROUP_B',
+            'origin_id' => $asiaOrigin->id,
+            'destination_id' => $europeDestination->id,
+        ]))->assertStatus(422)->assertJsonValidationErrors('destination_id');
+        $this->postJson('/api/shipments', $this->payload(['scenario_group' => 'GROUP_C', 'transport_mode' => 'LAND']))
+            ->assertStatus(422)->assertJsonValidationErrors('transport_mode');
     }
 
     public function test_carrier_must_match_the_transport_mode(): void
@@ -145,7 +196,7 @@ class ShipmentTest extends TestCase
         $carrier = Carrier::factory()->create();
         Shipment::factory()->count(5)->create(['carrier_id' => $carrier->id, 'status' => ShipmentStatus::InTransit]);
         Shipment::factory()->count(3)->create();
-        $target = Shipment::factory()->create(['shipment_number' => 'CT-9999-0001', 'delay_hours' => 12, 'delay_severity' => 'MEDIUM']);
+        $target = Shipment::factory()->create(['shipment_number' => 'CT-9999-0001', 'delay_hours' => 18, 'delay_severity' => 'MEDIUM']);
         Sanctum::actingAs(User::factory()->admin()->create());
 
         $this->getJson('/api/shipments?q=9999-0001')->assertOk()->assertJsonCount(1, 'data');

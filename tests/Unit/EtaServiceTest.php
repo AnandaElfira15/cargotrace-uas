@@ -53,12 +53,15 @@ class EtaServiceTest extends TestCase
         $this->assertStringContainsString('HIGH', $result['reason']);
     }
 
-    public function test_thresholds_are_configurable_per_group(): void
+    public function test_each_group_uses_its_own_delay_threshold(): void
     {
-        config(['cargotrace.delay.low_max' => 12, 'cargotrace.delay.medium_max' => 18]);
+        $e = $this->eta();
 
-        $this->assertSame(Severity::Low, $this->eta()->severityFor(10));
-        $this->assertSame(Severity::Medium, $this->eta()->severityFor(15));
-        $this->assertSame(Severity::High, $this->eta()->severityFor(19));
+        $this->assertSame(Severity::Medium, $e->severityFor(10, 'GROUP_A'));
+        $this->assertSame(Severity::High, $e->severityFor(13, 'GROUP_A'));
+        $this->assertSame(Severity::Medium, $e->severityFor(17, 'GROUP_B'));
+        $this->assertSame(Severity::High, $e->severityFor(19, 'GROUP_B'));
+        $this->assertSame(Severity::Medium, $e->severityFor(23, 'GROUP_C'));
+        $this->assertSame(Severity::High, $e->severityFor(25, 'GROUP_C'));
     }
 }

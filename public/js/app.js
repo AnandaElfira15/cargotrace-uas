@@ -4,7 +4,7 @@
 
   window.CargoMap = {
     create: function (el) {
-      var map = L.map(el, { scrollWheelZoom: false }).setView([5, 105], 3);
+      var map = L.map(el, { scrollWheelZoom: false }).setView([20, 0], 2);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -38,10 +38,11 @@
           CargoMap.dot(map, ll, COLORS.point, e(p.type) + '<br>' + e(p.location) + '<br>' + e(p.time), 4);
         }
       });
+      path.push(d);
       if (path.length > 1) L.polyline(path, { color: COLORS.origin, weight: 3 }).addTo(map);
     },
     fit: function (map, bounds) {
-      if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6 });
+      if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 5 });
     }
   };
 

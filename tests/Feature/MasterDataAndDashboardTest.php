@@ -34,11 +34,21 @@ class MasterDataAndDashboardTest extends TestCase
         $this->getJson('/api/locations')->assertOk();
     }
 
+    public function test_scenario_destinations_are_available_without_running_seeders(): void
+    {
+        $this->assertDatabaseHas('locations', [
+            'name' => 'Port Botany', 'country' => 'Australia', 'continent' => 'Oceania',
+        ]);
+        $this->assertDatabaseHas('locations', [
+            'name' => 'Port of Los Angeles', 'country' => 'United States', 'continent' => 'North America',
+        ]);
+    }
+
     public function test_dashboard_numbers_come_from_the_database(): void
     {
         Shipment::factory()->count(2)->status(ShipmentStatus::InTransit)->create();
         Shipment::factory()->status(ShipmentStatus::Delivered)->create(['delay_hours' => 0]);
-        Shipment::factory()->status(ShipmentStatus::Delivered)->create(['delay_hours' => 8, 'delay_severity' => 'MEDIUM']);
+        Shipment::factory()->status(ShipmentStatus::Delivered)->create(['scenario_group' => 'GROUP_A', 'delay_hours' => 8, 'delay_severity' => 'MEDIUM']);
         Shipment::factory()->status(ShipmentStatus::InTransit)->create(['delay_hours' => 30, 'delay_severity' => 'HIGH']);
 
         $d = app(DashboardService::class)->build(User::factory()->admin()->create());
@@ -46,9 +56,9 @@ class MasterDataAndDashboardTest extends TestCase
         $this->assertSame(5, $d['kpi']['total']);
         $this->assertSame(3, $d['kpi']['in_transit']);
         $this->assertSame(2, $d['kpi']['delivered']);
-        $this->assertSame(2, $d['kpi']['delayed']);
-        $this->assertSame(50.0, $d['kpi']['on_time_rate']);
-        $this->assertSame(40.0, $d['kpi']['delay_rate']);
+        $this->assertSame(1, $d['kpi']['delayed']);
+        $this->assertSame(100.0, $d['kpi']['on_time_rate']);
+        $this->assertSame(20.0, $d['kpi']['delay_rate']);
         $this->assertSame(3, $d['byStatus']['In Transit']);
         $this->assertCount(8, $d['weekly']);
         $this->assertSame(30.0, (float) $d['priority']->first()->delay_hours);

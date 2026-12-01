@@ -15,5 +15,6 @@
     </section>
     <section class="auth-form"><div class="card">@yield('content')</div></section>
 </div>
+<script src="{{ asset('js/i18n.js') }}" defer></script>
 </body>
 </html>

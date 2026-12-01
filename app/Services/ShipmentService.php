@@ -25,6 +25,7 @@ class ShipmentService
             unset($data['items']);
 
             $data['transport_mode'] = $data['transport_mode'] ?? 'SEA';
+            $data['scenario_group'] = $data['scenario_group'] ?? 'GROUP_B';
             $shipment = new Shipment($data);
             $shipment->shipment_number = $this->nextNumber();
             $shipment->created_by = $actor->id;
@@ -67,6 +68,7 @@ class ShipmentService
         }
 
         return DB::transaction(function () use ($shipment, $data, $actor) {
+            $wasDelayed = $shipment->isDelayed();
             $items = $data['items'] ?? null;
             unset($data['items']);
 
@@ -74,6 +76,15 @@ class ShipmentService
             $shipment->fill($data);
             $this->eta->apply($shipment);
             $shipment->save();
+
+            if (! $wasDelayed && $shipment->isDelayed()) {
+                $shipment->loadMissing('customer');
+                $title = "{$shipment->shipment_number} is delayed ({$shipment->delay_severity?->value})";
+                $this->notifications->notifyCustomer($shipment, 'delay', $title, $shipment->delay_reason);
+                if ($shipment->delay_severity?->value === 'HIGH') {
+                    $this->notifications->notifyAdmins($shipment, 'delay', "{$shipment->shipment_number} HIGH delay", $shipment->delay_reason);
+                }
+            }
 
             if (is_array($items)) {
                 $shipment->items()->delete();

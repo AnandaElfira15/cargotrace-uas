@@ -25,5 +25,6 @@
     <div>© {{ date('Y') }} CargoTrace · Web Programming 2 final project</div>
     <div>Built with Laravel · Leaflet · OpenStreetMap · Chart.js · Open-Meteo</div>
 </footer>
+<script src="{{ asset('js/i18n.js') }}" defer></script>
 </body>
 </html>

@@ -30,8 +30,8 @@ erDiagram
 
 **users** — `id`, `name`, `email` (unique), `password` (hashed), `role` (`admin|operator|customer`), `company`, timestamps.
 **carriers** — `id`, `name`, `code` (unique), `transport_mode` (`SEA|AIR|LAND`), `contact_email`, `is_active`, timestamps.
-**locations** — `id`, `name`, `city`, `country`, `type` (`PORT|AIRPORT|WAREHOUSE|CITY`), `latitude` / `longitude` (decimal 10,7), unique(`name`,`country`).
-**shipments** — `shipment_number` (unique, `CT-YYMM-NNNN`), `transport_mode` (`SEA|AIR|LAND`), `customer_id`, `carrier_id`, `origin_id`, `destination_id`, `created_by`, `cargo_type`, `weight_kg`, `volume_cbm`, `expected_departure`, `expected_arrival`, `estimated_arrival` (ETA), `actual_arrival`, `status`, `delay_hours`, `delay_severity`, `delay_reason`.
+**locations** — `id`, `name`, `city`, `country`, `country_code` (ISO alpha-2), `continent`, `timezone` (IANA), `type` (`PORT|AIRPORT|WAREHOUSE|CITY`), `latitude` / `longitude` (decimal 10,7), unique(`name`,`country`).
+**shipments** — `shipment_number` (unique, `CT-YYMM-NNNN`), `scenario_group` (`GROUP_A|GROUP_B|GROUP_C`), `transport_mode` (`SEA|AIR|LAND`), `customer_id`, `carrier_id`, `origin_id`, `destination_id`, `created_by`, `cargo_type`, `weight_kg`, `volume_cbm`, `expected_departure`, `expected_arrival`, `estimated_arrival` (ETA), `actual_arrival`, `status`, `delay_hours`, `delay_severity`, `delay_reason`.
 **shipment_items** — `shipment_id`, `description`, `quantity`, `weight_kg`.
 **tracking_events** — `shipment_id`, `event_type` (`CREATED|BOOKED|PICKED_UP|IN_TRANSIT|DELIVERED|CANCELLED|CHECKPOINT|EXCEPTION`), `occurred_at`, `location_id?`, `location_name?`, `latitude?`, `longitude?`, `description`, `is_exception`, `created_by`.
 **shipment_exceptions** — `shipment_id`, `type`, `severity` (`LOW|MEDIUM|HIGH`), `status` (`OPEN|INVESTIGATING|RESOLVED`), `description`, `detected_at`, `resolved_at?`, `resolution_note`, `reported_by`.

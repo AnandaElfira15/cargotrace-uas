@@ -2,7 +2,7 @@
   "info": {
     "name": "CargoTrace API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Run 'Login (operator)' first; it stores the token. Seed with php artisan migrate --seed."
+    "description": "Run 'Login (operator)' first; it stores the token. For a fresh empty demo database only, use php artisan migrate --seed; for an existing database use php artisan migrate without seeding."
   },
   "variable": [
     {

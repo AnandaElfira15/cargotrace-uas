@@ -15,13 +15,28 @@ and the system detects delays with deterministic rules and surfaces exceptions o
 | Delays and exceptions are invisible | Rule-based delay detection (LOW / MEDIUM / HIGH) + exception management |
 | Operators need priorities | Dashboard with KPIs, charts and a "Priority follow-up" table |
 
+## Global coverage and group scenarios
+
+CargoTrace is designed as a global shipment visibility platform. Demo data covers intercontinental corridors across Asia, Europe, North America and Australia, with sea, air and land transport modes. Locations store country, ISO country code, continent, IANA timezone and coordinates; Leaflet opens at a world view and plots shipment routes across regions.
+
+All three UAS group scenarios are supported in the same application. Each shipment stores its own `scenario_group`, and the backend uses that group's threshold to trigger delayed status, notifications, filters and dashboard counts. A separate `REGIONAL` profile is used only for local land-freight demo records, so domestic road routes are not mislabeled as intercontinental corridors.
+
+| Scenario | Corridor | Threshold | Main exception | Scenario KPI |
+|---|---|---:|---|---|
+| Group A | Southeast Asia → Europe | 12 hours | `CUSTOMS_HOLD` | On-time delivery rate |
+| Group B | Asia → North America | 18 hours | `WEATHER_DELAY` | Average delay duration |
+| Group C | Southeast Asia → Australia | 24 hours | `DOCUMENTATION_ISSUE` | Exception resolution time |
+
+Delay bands are deterministic: 0–6 hours = LOW; above 6 hours through the selected group's threshold = MEDIUM; above that threshold = HIGH. The threshold is selected per shipment, not by one global `.env` value. Full API create/update requests and the web form require an explicit scenario selection; partial PATCH requests may retain the current group.
+
 ## Features
 
+- **Global display preferences** — topbar country profile, EN/ID language switch, display-currency selector and live clock using the selected IANA timezone. Currency selection is display metadata only; financial transactions/conversion are outside UAS scope.
 - **Roles & permissions** (enforced on the server by policies, middleware and form requests): Administrator, Logistics Operator, Customer.
 - **Transport modes** *(extension beyond the brief)* — each shipment travels by **sea, air or land**. Carriers belong to one mode and the shipment form only offers carriers and locations (ports / airports / depots) that fit the chosen mode; the server enforces the carrier–mode match.
 - **Shipment lifecycle** `CREATED → BOOKED → PICKED_UP → IN_TRANSIT → DELIVERED` (+ `CANCELLED` before pickup). Transitions are validated in `ShipmentStatus` / `TrackingService`; status can never be set through the shipment form or API payload.
 - **Tracking events & timeline** — historical, never overwritten; chronology validation; exception events are styled differently; current location = newest event with coordinates.
-- **ETA / delay rules** — `delay = ETA − expected arrival`; `0 < d ≤ 6h` LOW, `≤ 24h` MEDIUM, `> 24h` HIGH. Bands are configurable (`DELAY_LOW_MAX_HOURS`, `DELAY_MEDIUM_MAX_HOURS`) so each group scenario can use its own thresholds (e.g. 12 / 18 / 24 h). The shipment page shows the reason and the values used.
+- **ETA / delay rules** — `delay = ETA − expected arrival`; 0–6h LOW, >6h through the selected scenario threshold MEDIUM, above threshold HIGH. Group thresholds are 12/18/24 hours for A/B/C. A shipment is counted as delayed at or above its selected 12/18/24-hour threshold; a positive delay below that threshold is still stored but does not trigger a delayed status. The shipment page shows the reason and values used.
 - **Exception management** — types `CUSTOMS_HOLD, WEATHER_DELAY, PORT_CONGESTION, DAMAGED, MISROUTED, DOCUMENTATION_ISSUE`, severity, status `OPEN → INVESTIGATING → RESOLVED`, detection and resolution timestamps.
 - **Map** — Leaflet + OpenStreetMap, markers for origin, destination and tracking points with popups, OSM attribution shown.
 - **External API** — Open-Meteo **geocoding** (location form: look up coordinates) and **weather** (current weather at the shipment's location; informational only, *not* a delay prediction). Uses Laravel HTTP Client, handles timeouts, error responses and empty data. No API key needed; URLs/timeouts live in `.env`.
@@ -43,6 +58,7 @@ cp .env.example .env
 php artisan key:generate
 
 # create an empty MySQL database named "cargotrace", then set DB_* in .env
+# Fresh installation only: migrate the schema and add optional demo records
 php artisan migrate --seed
 php artisan serve              # http://localhost:8000
 ```
@@ -55,8 +71,9 @@ php artisan serve              # http://localhost:8000
 | Logistics Operator | `operator@cargotrace.test` |
 | Customer | `customer@cargotrace.test` |
 
-Seed data is **synthetic but consistent**: ~86 shipments in three modes — **sea** (Southeast Asia → Europe, the Group A scenario, via Colombo–Suez–Gibraltar), **air** (Jakarta/Singapore/Bangkok → Amsterdam/Frankfurt/London/Paris via Dubai) and **land** (Jakarta/Bandung → Surabaya/Malang trucking) — with everyday cargo such as laptops, batik shirts, Gayo coffee beans and teak tables, delays calculated by the same `EtaService`, and exceptions linked to real timeline events.
-Re-run with `php artisan migrate:fresh --seed`.
+Seed data is **synthetic but consistent**: around 86 shipments across sea, air and land modes for all three corridors. It includes route locations in Europe, North America and Australia, plus global directory entries in Africa, South America, the Middle East and South Asia. Shipment scenario, route, delay threshold and main exception are connected; timeline events and demo notifications are generated from the same schedule.
+
+**Existing installation:** run `php artisan migrate` only. Do not run `migrate:fresh`, `migrate:refresh`, or `db:seed` against a database containing your own records. The new migration adds the approved Port of Los Angeles location, keeps existing locations, and classifies scenario metadata from existing shipment routes without deleting shipments, tracking events, items, users or exceptions. Use `--seed` only for a brand-new empty demo database.
 
 ## Running the tests
 
@@ -90,7 +107,7 @@ Browser → Routes + Middleware → Controllers → Service layer → Eloquent m
   `ShipmentService`, `TrackingService`, `EtaService`, `ExceptionService`, `DashboardService`, `GeocodingService`, `WeatherService`, `AuditService`, `NotificationService`.
 - `app/Enums` hold the state machines (`ShipmentStatus`, `ExceptionStatus`) and fixed vocabularies.
 - Multi-step writes run inside DB transactions; the shipment row is locked while a tracking event is added.
-- More diagrams: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/ERD.md`](docs/ERD.md) (+ data dictionary), [`docs/API.md`](docs/API.md).
+- More diagrams: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/ERD.md`](docs/ERD.md) (+ data dictionary), [`docs/API.md`](docs/API.md), and [`docs/SCENARIOS.md`](docs/SCENARIOS.md).
 
 ## REST API
 
@@ -100,7 +117,7 @@ Base URL `/api` · JSON · `Authorization: Bearer <token>` (Sanctum). Import `do
 |---|---|---|
 | POST | `/api/register` · `/api/login` | register creates a *customer* and returns a token |
 | POST | `/api/logout` · GET `/api/user` | |
-| GET | `/api/shipments` | filters `q,status,carrier_id,origin_id,destination_id,from,to,delayed`, `sort`, `dir`, `per_page`, `page` |
+| GET | `/api/shipments` | filters `q,status,transport_mode,scenario_group,carrier_id,origin_id,destination_id,from,to,delayed`, `sort`, `dir`, `per_page`, `page` |
 | POST | `/api/shipments` | staff only |
 | GET/PUT/PATCH/DELETE | `/api/shipments/{id}` | customers: own only; delete: admin, CREATED/CANCELLED only |
 | GET/POST | `/api/shipments/{id}/tracking` | POST staff only; validates transition & chronology |
@@ -126,7 +143,7 @@ Netlify is **not** suitable: it only hosts static sites, while CargoTrace needs 
 
 1. PHP 8.3 + extensions (`mbstring, xml, pdo_mysql, curl`), MySQL 8, Nginx/Apache with document root `public/`.
 2. `composer install --no-dev --optimize-autoloader`, copy `.env` (set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, DB credentials), `php artisan key:generate`.
-3. `php artisan migrate --force` (+ `--seed` once if you want the demo data and accounts — change the demo passwords!).
+3. `php artisan migrate --force`. Only use `--seed` once on a brand-new empty demo database; never seed over an existing production database.
 4. `php artisan config:cache route:cache view:cache`; make `storage/` and `bootstrap/cache/` writable by the web server.
 
 ## Known limitations & future work

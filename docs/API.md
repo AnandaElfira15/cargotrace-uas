@@ -28,7 +28,7 @@ curl -s -X POST http://localhost:8000/api/shipments/1/tracking \
 | 404 | Resource not found |
 | 422 | Validation or business-rule violation (invalid transition, event earlier than the last event, terminal shipment) |
 
-`transport_mode` (`SEA|AIR|LAND`, default `SEA`) is optional on `POST /api/shipments`; the carrier must operate that mode (422 otherwise). `GET /api/shipments?transport_mode=AIR` filters by mode.
+`transport_mode` (`SEA|AIR|LAND`, default `SEA`) is optional on `POST /api/shipments`; the carrier must operate that mode (422 otherwise). `scenario_group` (`GROUP_A|GROUP_B|GROUP_C|REGIONAL`) is required for full create/update requests; partial `PATCH` requests may omit it to retain the current group. `REGIONAL` is reserved for local land-freight demo records. It selects the corridor and delay trigger (a shipment is delayed at or above 12/18/24 hours for A/B/C). Exact delay hours are still returned separately from the trigger status. `GET /api/shipments?transport_mode=AIR&scenario_group=GROUP_C` filters by mode and scenario. Location resources accept `country_code`, `continent` and IANA `timezone` metadata.
 
 ## Tracking event types
 

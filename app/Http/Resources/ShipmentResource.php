@@ -13,6 +13,7 @@ class ShipmentResource extends JsonResource
         return [
             'id' => $this->id,
             'shipment_number' => $this->shipment_number,
+            'scenario_group' => $this->scenario_group,
             'status' => $this->status->value,
             'transport_mode' => $this->transport_mode?->value,
             'cargo_type' => $this->cargo_type,
@@ -28,6 +29,7 @@ class ShipmentResource extends JsonResource
             'actual_arrival' => $this->actual_arrival?->toIso8601String(),
             'delay' => [
                 'is_delayed' => $this->isDelayed(),
+                'threshold_hours' => $this->delayThresholdHours(),
                 'hours' => $this->delay_hours,
                 'severity' => $this->delay_severity?->value,
                 'reason' => $this->delay_reason,
