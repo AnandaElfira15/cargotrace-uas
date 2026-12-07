@@ -27,7 +27,7 @@ class ShipmentRequest extends FormRequest
         $partial = $this->isMethod('PATCH') ? 'sometimes' : 'required';
 
         return [
-            'transport_mode' => ['sometimes', Rule::enum(TransportMode::class)],
+            'transport_mode' => ['sometimes', Rule::in(['SEA'])],
             'scenario_group' => [$partial, Rule::in(array_keys(config('cargotrace.scenarios', [])))],
             'customer_id' => [$partial, Rule::exists('users', 'id')->where('role', Role::Customer->value)],
             'carrier_id' => [$partial, Rule::exists('carriers', 'id')->where('is_active', true)],

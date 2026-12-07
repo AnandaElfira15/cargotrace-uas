@@ -27,7 +27,7 @@
         <summary style="cursor:pointer;color:var(--g1,#2f6b4f);font-weight:600">More filters</summary>
         <div class="filters" style="margin-top:10px">
         <div><label>Group scenario</label><select name="scenario_group"><option value="">All groups</option>@foreach (config('cargotrace.scenarios') as $key => $scenario)<option value="{{ $key }}" @selected(($f['scenario_group'] ?? '') === $key)>{{ $scenario['label'] }}</option>@endforeach</select></div>
-        <div><label>Mode</label><select name="transport_mode"><option value="">All</option>@foreach (\App\Enums\TransportMode::cases() as $m)<option value="{{ $m->value }}" @selected(($f['transport_mode'] ?? '') === $m->value)>{{ $m->label() }}</option>@endforeach</select></div>
+        <div><label>Mode</label><select name="transport_mode"><option value="">All</option>@foreach ([\App\Enums\TransportMode::Sea] as $m)<option value="{{ $m->value }}" @selected(($f['transport_mode'] ?? '') === $m->value)>{{ $m->label() }}</option>@endforeach</select></div>
         <div><label>Origin</label><select name="origin_id"><option value="">All</option>@foreach ($locations as $l)<option value="{{ $l->id }}" @selected(($f['origin_id'] ?? '') == $l->id)>{{ $l->name }}</option>@endforeach</select></div>
         <div><label>Destination</label><select name="destination_id"><option value="">All</option>@foreach ($locations as $l)<option value="{{ $l->id }}" @selected(($f['destination_id'] ?? '') == $l->id)>{{ $l->name }}</option>@endforeach</select></div>
         <div><label>Expected arrival from</label><input type="date" name="from" value="{{ $f['from'] ?? '' }}"></div>

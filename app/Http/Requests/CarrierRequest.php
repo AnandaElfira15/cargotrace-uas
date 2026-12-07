@@ -20,7 +20,7 @@ class CarrierRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'code' => ['required', 'string', 'max:12', Rule::unique('carriers', 'code')->ignore($id)],
-            'transport_mode' => ['sometimes', Rule::enum(TransportMode::class)],
+            'transport_mode' => ['sometimes', Rule::in(['SEA'])],
             'contact_email' => ['nullable', 'email', 'max:255'],
             'is_active' => ['nullable', 'boolean'],
         ];

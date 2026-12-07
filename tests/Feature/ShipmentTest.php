@@ -105,10 +105,7 @@ class ShipmentTest extends TestCase
             ->assertStatus(422)->assertJsonValidationErrors('carrier_id');
 
         $this->postJson('/api/shipments', $this->payload(['carrier_id' => $air->id, 'transport_mode' => 'AIR']))
-            ->assertCreated()->assertJsonPath('data.transport_mode', 'AIR');
-
-        $this->getJson('/api/shipments?transport_mode=AIR')->assertOk()->assertJsonCount(1, 'data');
-        $this->getJson('/api/shipments?transport_mode=LAND')->assertOk()->assertJsonCount(0, 'data');
+            ->assertStatus(422)->assertJsonValidationErrors('transport_mode');
     }
 
     public function test_unknown_transport_mode_is_rejected(): void

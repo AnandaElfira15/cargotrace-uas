@@ -25,7 +25,7 @@
         @csrf @if($edit) @method('PUT') @endif
         <div><label>Name</label><input name="name" value="{{ old('name', $edit?->name) }}" required></div>
         <div><label>Code (unique)</label><input name="code" value="{{ old('code', $edit?->code) }}" maxlength="12" required></div>
-        <div><label>Transport mode</label><select name="transport_mode">@foreach (\App\Enums\TransportMode::cases() as $m)<option value="{{ $m->value }}" @selected(old('transport_mode', $edit?->transport_mode?->value ?? 'SEA') === $m->value)>{{ $m->label() }}</option>@endforeach</select></div>
+        <div><label>Transport mode</label><select name="transport_mode">@foreach ([\App\Enums\TransportMode::Sea] as $m)<option value="{{ $m->value }}" @selected(old('transport_mode', $edit?->transport_mode?->value ?? 'SEA') === $m->value)>{{ $m->label() }}</option>@endforeach</select></div>
         <div><label>Contact email</label><input type="email" name="contact_email" value="{{ old('contact_email', $edit?->contact_email) }}"></div>
         <label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $edit?->is_active ?? true))> Active</label>
         <div class="row-actions"><button class="btn" type="submit">{{ $edit ? 'Save' : 'Create' }}</button>@if($edit)<a class="btn alt" href="{{ route('carriers.index') }}">Cancel</a>@endif</div>

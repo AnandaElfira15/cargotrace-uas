@@ -186,11 +186,12 @@ Global shipment visibility across regions · scenario-based delay rules · {{ no
                     'GROUP_C' => 'Asia Tenggara → Australia',
                     default => 'Dalam Satu Negara',
                 };
+                if (!in_array($scenarioKey, ['GROUP_A','GROUP_B','GROUP_C'], true)) { continue; }
                 $transportMode = match($scenarioKey) {
                     'GROUP_A' => 'SEA',
-                    'GROUP_B' => 'AIR',
+                    'GROUP_B' => 'SEA',
                     'GROUP_C' => 'SEA',
-                    default => 'LAND',
+                    default => 'SEA',
                 };
             ?>
 
