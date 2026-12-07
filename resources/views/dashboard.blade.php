@@ -62,11 +62,6 @@ Global shipment visibility across regions · scenario-based delay rules · {{ no
     --scenario-border: #f2c18b;
     --scenario-bg: #fff6ed;
 }
-.scenario-card-regional {
-    --scenario-color: #7545b5;
-    --scenario-border: #c7a9e2;
-    --scenario-bg: #f8f2fc;
-}
 .scenario-card-top {
     display: flex;
     align-items: center;
@@ -159,40 +154,31 @@ Global shipment visibility across regions · scenario-based delay rules · {{ no
     <div class="scenario-cards">
         <?php foreach ($d['byScenario'] as $scenarioKey => $scenario): ?>
             <?php
+                if (!in_array($scenarioKey, ['GROUP_A','GROUP_B','GROUP_C'], true)) { continue; }
                 $scenarioStyle = match($scenarioKey) {
                     'GROUP_A' => 'scenario-card-a',
                     'GROUP_B' => 'scenario-card-b',
                     'GROUP_C' => 'scenario-card-c',
-                    default => 'scenario-card-regional',
                 };
 
                 $scenarioLetter = match($scenarioKey) {
                     'GROUP_A' => 'A',
                     'GROUP_B' => 'B',
                     'GROUP_C' => 'C',
-                    default => '⌂',
                 };
 
                 $scenarioTitle = match($scenarioKey) {
                     'GROUP_A' => 'Kelompok A',
                     'GROUP_B' => 'Kelompok B',
                     'GROUP_C' => 'Kelompok C',
-                    default => 'Operasional Regional / Domestik',
                 };
 
                 $scenarioRoute = match($scenarioKey) {
                     'GROUP_A' => 'Asia Tenggara → Eropa',
                     'GROUP_B' => 'Asia → Amerika Utara',
                     'GROUP_C' => 'Asia Tenggara → Australia',
-                    default => 'Dalam Satu Negara',
                 };
-                if (!in_array($scenarioKey, ['GROUP_A','GROUP_B','GROUP_C'], true)) { continue; }
-                $transportMode = match($scenarioKey) {
-                    'GROUP_A' => 'SEA',
-                    'GROUP_B' => 'SEA',
-                    'GROUP_C' => 'SEA',
-                    default => 'SEA',
-                };
+                $transportMode = 'SEA';
             ?>
 
             <div class="scenario-card {{ $scenarioStyle }}">
