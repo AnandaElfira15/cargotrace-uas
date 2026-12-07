@@ -1,6 +1,6 @@
 # Global scenarios and route configuration
 
-CargoTrace keeps all three assignment scenarios in one deployment. Every shipment carries a `scenario_group` value (`GROUP_A`, `GROUP_B`, or `GROUP_C`). The value determines the route corridor, delay threshold and dashboard KPI. The additional `REGIONAL` profile is reserved for domestic land-freight demo records and does not replace any of the three assessed scenarios.
+CargoTrace keeps all three assignment scenarios in one deployment. Every shipment carries a `scenario_group` value (`GROUP_A`, `GROUP_B`, or `GROUP_C`). The value determines the route corridor, delay threshold and dashboard KPI.
 
 | Field | Group A | Group B | Group C |
 |---|---|---|---|
@@ -8,8 +8,6 @@ CargoTrace keeps all three assignment scenarios in one deployment. Every shipmen
 | Threshold | 12 hours | 18 hours | 24 hours |
 | Main exception | `CUSTOMS_HOLD` | `WEATHER_DELAY` | `DOCUMENTATION_ISSUE` |
 | KPI | On-time delivery rate | Average delay duration | Exception resolution time |
-
-**Additional profile:** Regional / domestic land freight uses an 18-hour threshold, `PORT_CONGESTION` as its sample exception, and average delay duration as its dashboard KPI.
 
 ## Delay calculation
 
@@ -32,10 +30,10 @@ Locations store:
 - `continent`
 - IANA `timezone` (for example `Asia/Jakarta`, `Europe/Amsterdam`)
 - `latitude` and `longitude`
-- location type (`PORT`, `AIRPORT`, `WAREHOUSE`, `CITY`)
+- location type (`PORT`, `AIRPORT`, `WAREHOUSE`, `CITY`); the shipment form currently offers sea ports only
 
 Seed data includes the three required corridors and additional directory examples across Africa, South America, the Middle East and South Asia. The map uses a world-scale initial view; actual route geometry remains demonstrative between recorded origin, destination and tracking points.
 
 ## API
 
-Shipment create/update requires `scenario_group` on full requests; `PATCH` may omit it to keep the existing group. The shipment list endpoint accepts `scenario_group=GROUP_A|GROUP_B|GROUP_C|REGIONAL` as a server-side filter. API delay data includes the exact `hours`, the selected `threshold_hours`, and `is_delayed`.
+Shipment create/update requires `scenario_group` on full requests; `PATCH` may omit it to keep the existing group. The shipment list endpoint accepts `scenario_group=GROUP_A|GROUP_B|GROUP_C` as a server-side filter. API delay data includes the exact `hours`, the selected `threshold_hours`, and `is_delayed`.
