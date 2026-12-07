@@ -46,7 +46,7 @@ class ShipmentRequest extends FormRequest
         ];
     }
 
-    /** Business rule: the carrier must operate the shipment's transport mode (sea / air / land). */
+    /** Business rule: the carrier must operate the shipment's transport mode (currently sea only). */
     public function withValidator($validator): void
     {
         $validator->after(function ($v) {
