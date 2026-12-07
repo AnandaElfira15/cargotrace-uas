@@ -19,7 +19,7 @@ and the system detects delays with deterministic rules and surfaces exceptions o
 
 CargoTrace is designed as a global shipment visibility platform. Demo data covers intercontinental corridors across Asia, Europe, North America and Australia, focused on sea freight. Locations store country, ISO country code, continent, IANA timezone and coordinates; Leaflet opens at a world view and plots shipment routes across regions.
 
-All three UAS group scenarios are supported in the same application. Each shipment stores its own `scenario_group`, and the backend uses that group's threshold to trigger delayed status, notifications, filters and dashboard counts. A separate `REGIONAL` profile is used only for local land-freight demo records, so domestic road routes are not mislabeled as intercontinental corridors.
+All three UAS group scenarios are supported in the same application. Each shipment stores its own `scenario_group`, and the backend uses that group's threshold to trigger delayed status, notifications, filters and dashboard counts.
 
 | Scenario | Corridor | Threshold | Main exception | Scenario KPI |
 |---|---|---:|---|---|
