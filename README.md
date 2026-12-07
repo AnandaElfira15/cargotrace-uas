@@ -17,7 +17,7 @@ and the system detects delays with deterministic rules and surfaces exceptions o
 
 ## Global coverage and group scenarios
 
-CargoTrace is designed as a global shipment visibility platform. Demo data covers intercontinental corridors across Asia, Europe, North America and Australia, with sea, air and land transport modes. Locations store country, ISO country code, continent, IANA timezone and coordinates; Leaflet opens at a world view and plots shipment routes across regions.
+CargoTrace is designed as a global shipment visibility platform. Demo data covers intercontinental corridors across Asia, Europe, North America and Australia, focused on sea freight. Locations store country, ISO country code, continent, IANA timezone and coordinates; Leaflet opens at a world view and plots shipment routes across regions.
 
 All three UAS group scenarios are supported in the same application. Each shipment stores its own `scenario_group`, and the backend uses that group's threshold to trigger delayed status, notifications, filters and dashboard counts. A separate `REGIONAL` profile is used only for local land-freight demo records, so domestic road routes are not mislabeled as intercontinental corridors.
 
@@ -33,7 +33,7 @@ Delay bands are deterministic: 0–6 hours = LOW; above 6 hours through the sele
 
 - **Global display preferences** — topbar country profile, EN/ID language switch, display-currency selector and live clock using the selected IANA timezone. Currency selection is display metadata only; financial transactions/conversion are outside UAS scope.
 - **Roles & permissions** (enforced on the server by policies, middleware and form requests): Administrator, Logistics Operator, Customer.
-- **Transport modes** *(extension beyond the brief)* — each shipment travels by **sea, air or land**. Carriers belong to one mode and the shipment form only offers carriers and locations (ports / airports / depots) that fit the chosen mode; the server enforces the carrier–mode match.
+- **Sea freight scope** — all shipments travel by **sea**. Carriers operate sea routes and the shipment form only offers sea carriers and ports; the server rejects any other transport mode. The data model keeps a `transport_mode` column so air or land can be added later.
 - **Shipment lifecycle** `CREATED → BOOKED → PICKED_UP → IN_TRANSIT → DELIVERED` (+ `CANCELLED` before pickup). Transitions are validated in `ShipmentStatus` / `TrackingService`; status can never be set through the shipment form or API payload.
 - **Tracking events & timeline** — historical, never overwritten; chronology validation; exception events are styled differently; current location = newest event with coordinates.
 - **ETA / delay rules** — `delay = ETA − expected arrival`; 0–6h LOW, >6h through the selected scenario threshold MEDIUM, above threshold HIGH. Group thresholds are 12/18/24 hours for A/B/C. A shipment is counted as delayed at or above its selected 12/18/24-hour threshold; a positive delay below that threshold is still stored but does not trigger a delayed status. The shipment page shows the reason and values used.
@@ -71,7 +71,7 @@ php artisan serve              # http://localhost:8000
 | Logistics Operator | `operator@cargotrace.test` |
 | Customer | `customer@cargotrace.test` |
 
-Seed data is **synthetic but consistent**: around 86 shipments across sea, air and land modes for all three corridors. It includes route locations in Europe, North America and Australia, plus global directory entries in Africa, South America, the Middle East and South Asia. Shipment scenario, route, delay threshold and main exception are connected; timeline events and demo notifications are generated from the same schedule.
+Seed data is **synthetic but consistent**: sea-freight shipments for all three corridors. It includes route locations in Europe, North America and Australia, plus global directory entries in Africa, South America, the Middle East and South Asia. Shipment scenario, route, delay threshold and main exception are connected; timeline events and demo notifications are generated from the same schedule.
 
 **Existing installation:** run `php artisan migrate` only. Do not run `migrate:fresh`, `migrate:refresh`, or `db:seed` against a database containing your own records. The new migration adds the approved Port of Los Angeles location, keeps existing locations, and classifies scenario metadata from existing shipment routes without deleting shipments, tracking events, items, users or exceptions. Use `--seed` only for a brand-new empty demo database.
 

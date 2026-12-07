@@ -44,7 +44,7 @@ class DatabaseSeeder extends Seeder
             $this->user('Daniel Tan', 'daniel@cargotrace.test', 'Tan Marine Parts', Role::Customer),
         ];
 
-        $plans = $this->plans();
+        $plans = array_intersect_key($this->plans(), ['SEA' => true]); // UAS scope: sea freight only
         $i = 0;
 
         foreach ($plans as $mode => $plan) {
