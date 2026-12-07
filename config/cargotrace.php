@@ -10,7 +10,6 @@ return [
         'GROUP_A' => ['label' => 'Group A · Southeast Asia → Europe', 'threshold_hours' => 12, 'exception' => 'CUSTOMS_HOLD', 'kpi' => 'on_time_delivery_rate', 'low_max' => 6],
         'GROUP_B' => ['label' => 'Group B · Asia → North America', 'threshold_hours' => 18, 'exception' => 'WEATHER_DELAY', 'kpi' => 'average_delay_duration', 'low_max' => 6],
         'GROUP_C' => ['label' => 'Group C · Southeast Asia → Australia', 'threshold_hours' => 24, 'exception' => 'DOCUMENTATION_ISSUE', 'kpi' => 'exception_resolution_time', 'low_max' => 6],
-        'REGIONAL' => ['label' => 'Regional / Domestic Operations', 'threshold_hours' => 18, 'exception' => 'PORT_CONGESTION', 'kpi' => 'average_delay_duration', 'low_max' => 6],
     ],
     'delay' => [
         'low_max' => (float) env('DELAY_LOW_MAX_HOURS', 6),
