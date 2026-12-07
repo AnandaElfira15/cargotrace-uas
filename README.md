@@ -133,7 +133,7 @@ Password hashing (bcrypt) · session + token auth · login throttling · authori
 
 ## Deployment (Docker / Railway / Render / VPS)
 
-> **Live demo:** _add your URL here_ · Demo accounts: see *Setup* above.
+> **Live demo:** https://cargotrace-production-ae8bbb68.up.railway.app · Demo accounts: see *Setup* above.
 
 A production `Dockerfile` (PHP 8.3 + Apache, auto-migrate on start, optional one-time demo seed), `railway.json` and `render.yaml` are included.
 Step-by-step instructions, the GitHub push commands and Google indexing tips are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
