@@ -63,12 +63,6 @@ class ShipmentRequest extends FormRequest
             }
 
             $scenarioGroup = $this->input('scenario_group') ?? $existing?->scenario_group ?? 'GROUP_B';
-            if ($mode === 'LAND' && in_array($scenarioGroup, ['GROUP_A', 'GROUP_B', 'GROUP_C'], true)) {
-                $v->errors()->add('transport_mode', 'Intercontinental scenarios use SEA or AIR; LAND is reserved for REGIONAL shipments.');
-            }
-            if ($scenarioGroup === 'REGIONAL' && $mode !== 'LAND') {
-                $v->errors()->add('transport_mode', 'REGIONAL shipments must use LAND transport.');
-            }
             $origin = Location::find($this->input('origin_id') ?? $existing?->origin_id);
             $destination = Location::find($this->input('destination_id') ?? $existing?->destination_id);
             if ($origin && $destination && in_array($scenarioGroup, ['GROUP_A', 'GROUP_B', 'GROUP_C'], true)) {
