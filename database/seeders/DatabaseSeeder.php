@@ -326,9 +326,6 @@ class DatabaseSeeder extends Seeder
         foreach ([
             ['Atlas Ocean Freight', 'ATOF', 'SEA'],
             ['Meridian Global Shipping', 'MEGS', 'SEA'],
-            ['NorthStar Air Cargo', 'NSAC', 'AIR'],
-            ['AeroWorld Logistics', 'AWLG', 'AIR'],
-            ['TransWorld Ground Network', 'TWGN', 'LAND'],
         ] as [$name, $code, $mode]) {
             Carrier::firstOrCreate(['code' => $code], [
                 'name' => $name, 'transport_mode' => $mode,
