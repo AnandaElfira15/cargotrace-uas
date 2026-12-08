@@ -51,7 +51,7 @@
         <td>@include('partials.pill', ['v' => $s->transport_mode])</td>
         <td>@include('partials.pill', ['v' => $s->status])</td>
         <td>{{ $s->expected_arrival->format('d M Y') }}</td>
-        <td>@if ($s->isDelayed()){{ rtrim(rtrim(number_format($s->delay_hours, 1), '0'), '.') }} h @include('partials.pill', ['v' => $s->delay_severity])@elseif($s->delay_hours > 0)<span class="sub">Below threshold · {{ rtrim(rtrim(number_format($s->delay_hours, 1), '0'), '.') }} h</span>@else<span class="sub">on time</span>@endif</td>
+        <td>@if ($s->isDelayed()){{ rtrim(rtrim(number_format($s->delay_hours, 1), '0'), '.') }} h @include('partials.pill', ['v' => $s->delay_severity])@else<span class="sub">on time</span>@endif</td>
         <td><div class="row-actions"><a class="btn alt sm" href="{{ route('shipments.show', $s) }}">View</a>@can('update', $s)<a class="btn alt sm" href="{{ route('shipments.edit', $s) }}">Edit</a>@endcan</div></td>
     </tr>
     @endforeach
