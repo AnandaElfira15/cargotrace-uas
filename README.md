@@ -45,6 +45,46 @@ Delay bands follow the brief: 0-6 hours = LOW; above 6 hours through 24 hours = 
 - **Notifications** (in-app) for new shipments, status changes, delays and exceptions; **audit log** of important changes (actor, action, time, entity, old/new values).
 - **REST API** with Sanctum tokens, JSON validation errors, consistent error format and pagination.
 
+## Dokumentasi Screenshot
+
+Berikut adalah dokumentasi tampilan dan fitur aplikasi CargoTrace.
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/01-login-cargotrace.png" width="420"><br><strong>01. Login</strong></td>
+<td align="center"><img src="docs/screenshots/02-admin-dashboard-cargotrace.png" width="420"><br><strong>02. Admin Dashboard</strong></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/03-user-management-cargotrace.png" width="420"><br><strong>03. User Management</strong></td>
+<td align="center"><img src="docs/screenshots/04-carrier-management-cargotrace.png" width="420"><br><strong>04. Carrier Management</strong></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/05-location-management-cargotrace.png" width="420"><br><strong>05. Location Management</strong></td>
+<td align="center"><img src="docs/screenshots/06-shipment-list-cargotrace.png" width="420"><br><strong>06. Shipment List</strong></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/07-shipment-form-cargotrace.png" width="420"><br><strong>07. Shipment Form</strong></td>
+<td align="center"><img src="docs/screenshots/08-shipment-detail-cargotrace.png" width="420"><br><strong>08. Shipment Detail</strong></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/09-tracking-timeline-cargotrace.png" width="420"><br><strong>09. Tracking Timeline</strong></td>
+<td align="center"><img src="docs/screenshots/10-tracking-map-cargotrace.png" width="420"><br><strong>10. Tracking Map</strong></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/11-eta-delay-cargotrace.png" width="420"><br><strong>11. ETA & Delay</strong></td>
+<td align="center"><img src="docs/screenshots/12-exception-detail-cargotrace.png" width="420"><br><strong>12. Exception Detail</strong></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/13-notifications-cargotrace.png" width="420"><br><strong>13. Notifications</strong></td>
+<td align="center"><img src="docs/screenshots/14-audit-log-cargotrace.png" width="420"><br><strong>14. Audit Log</strong></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/15-api-postman-cargotrace.png" width="420"><br><strong>15. API Testing - Postman</strong></td>
+<td align="center"><img src="docs/screenshots/16-automated-tests-cargotrace.png" width="420"><br><strong>16. Automated Tests</strong></td>
+</tr>
+</table>
+
+
 ## Tech stack
 
 PHP 8.3+ · Laravel 12 · MySQL 8 (SQLite for tests) · Blade · custom CSS (green design system in `public/css/app.css`) · vanilla JS + Fetch · Chart.js · Leaflet + OpenStreetMap · Sanctum · Laravel HTTP Client · PHPUnit.
