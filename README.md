@@ -1,4 +1,4 @@
-﻿# CargoTrace â€” Global Shipment Visibility & Tracking Platform
+# CargoTrace â€” Global Shipment Visibility & Tracking Platform
 
 CargoTrace is a Laravel 12 + MySQL web application and REST API for tracking shipments from origin to destination. Administrators and logistics operators manage shipments and tracking events, while customers monitor their own cargo through shipment details, timelines, ETA information, and route maps.
 
@@ -43,7 +43,7 @@ Delay severity is classified as follows:
 
 | Delay Duration               | Severity |
 | ---------------------------- | -------- |
-| 0â€“6 hours                    | LOW      |
+| 0-6 hours                    | LOW      |
 | More than 6 through 24 hours | MEDIUM   |
 | More than 24 hours           | HIGH     |
 
