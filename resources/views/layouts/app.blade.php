@@ -12,10 +12,11 @@
 @php
     $u = auth()->user();
     $unread = $u->appNotifications()->whereNull('read_at')->count();
-    $nav = fn ($route, $label, $match = null) => ['route' => $route, 'label' => $label, 'match' => $match ?? $route];
 @endphp
+
 <aside class="sidebar" id="sidebar">
     <div class="logo"><i>C</i>CargoTrace</div>
+
     @foreach ([
         ['dashboard', 'Dashboard', 'dashboard'],
         ['shipments.index', 'Shipments', 'shipments.*'],
@@ -34,15 +35,19 @@
 
     <div class="sec">SYSTEM</div>
     <a class="nav {{ request()->routeIs('notifications.*') ? 'on' : '' }}" href="{{ route('notifications.index') }}"><b></b>Notifications @if($unread)<span class="badge">{{ $unread }}</span>@endif</a>
+
     @if ($u->isAdmin())
         <a class="nav {{ request()->routeIs('audit.*') ? 'on' : '' }}" href="{{ route('audit.index') }}"><b></b>Audit Log</a>
         <a class="nav {{ request()->routeIs('users.*') ? 'on' : '' }}" href="{{ route('users.index') }}"><b></b>Users</a>
     @endif
-    <div id="lang-slot" class="sidebar-language" aria-label="Language selection"></div>
 
+        <div id="lang-slot" class="sidebar-language" aria-label="Language selection"></div>
     <div class="user">
         <div class="av">{{ strtoupper(mb_substr($u->name, 0, 2)) }}</div>
-        <div style="min-width:0"><div style="color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $u->name }}</div><div style="font-size:12px">{{ $u->role->label() }}</div></div>
+        <div style="min-width:0">
+            <div style="color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $u->name }}</div>
+            <div style="font-size:12px">{{ $u->role->label() }}</div>
+        </div>
         <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form>
     </div>
 </aside>
@@ -50,22 +55,32 @@
 <main class="main">
     <div class="top">
         <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menu">☰ Menu</button>
-        <div>
+
+        <div class="page-heading">
             <h1>@yield('heading', 'Dashboard')</h1>
-            @hasSection('subheading')<div class="sub">@yield('subheading')</div>@endif
+            @hasSection('subheading')
+                <div class="sub">@yield('subheading')</div>
+            @endif
         </div>
+
+
         <div class="grow row-actions">@yield('actions')</div>
     </div>
 
-    @if (session('success'))<div class="flash ok">{{ session('success') }}</div>@endif
+    @if (session('success'))
+        <div class="flash ok">{{ session('success') }}</div>
+    @endif
+
     @if ($errors->any())
-        <div class="flash bad"><ul>@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
+        <div class="flash bad">
+            <ul>@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
+        </div>
     @endif
 
     @yield('content')
 </main>
-<script src="{{ asset('js/app.js') }}" defer></script>
 
+<script src="{{ asset('js/app.js') }}" defer></script>
 @stack('scripts')
 <script src="{{ asset('js/i18n.js') }}" defer></script>
 </body>

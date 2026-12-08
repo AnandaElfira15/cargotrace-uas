@@ -47,7 +47,7 @@ Delay bands are deterministic: 0–6 hours = LOW; above 6 hours through the sele
 
 ## Tech stack
 
-PHP 8.2+ (8.3 recommended) · Laravel 12 · MySQL 8 (SQLite for tests) · Blade · custom CSS (green design system in `public/css/app.css`) · vanilla JS + Fetch · Chart.js · Leaflet + OpenStreetMap · Sanctum · Laravel HTTP Client · PHPUnit.
+PHP 8.3+ · Laravel 12 · MySQL 8 (SQLite for tests) · Blade · custom CSS (green design system in `public/css/app.css`) · vanilla JS + Fetch · Chart.js · Leaflet + OpenStreetMap · Sanctum · Laravel HTTP Client · PHPUnit.
 
 ## Setup
 
