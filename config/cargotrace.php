@@ -2,18 +2,19 @@
 
 return [
     /*
-     | Scenario thresholds trigger the delayed state at >= threshold_hours.
-     | Severity remains informational: 0 < delay <= low_max => LOW,
-     | delay <= scenario threshold => MEDIUM, and delay > threshold => HIGH.
+     | Delay rule (per the project brief): a shipment is delayed when ETA > expected arrival.
+     | Severity bands: 0 < delay <= low_max (6 h) => LOW, <= medium_max (24 h) => MEDIUM, above => HIGH.
+     | Each scenario group also has its own threshold_hours (12/18/24), reported by the API
+     | as threshold_hours / exceeds_threshold.
      */
     'scenarios' => [
-        'GROUP_A' => ['label' => 'Group A · Southeast Asia → Europe', 'threshold_hours' => 12, 'exception' => 'CUSTOMS_HOLD', 'kpi' => 'on_time_delivery_rate', 'low_max' => 6],
-        'GROUP_B' => ['label' => 'Group B · Asia → North America', 'threshold_hours' => 18, 'exception' => 'WEATHER_DELAY', 'kpi' => 'average_delay_duration', 'low_max' => 6],
-        'GROUP_C' => ['label' => 'Group C · Southeast Asia → Australia', 'threshold_hours' => 24, 'exception' => 'DOCUMENTATION_ISSUE', 'kpi' => 'exception_resolution_time', 'low_max' => 6],
+        'GROUP_A' => ['label' => 'Group A · Southeast Asia → Europe', 'threshold_hours' => 12, 'exception' => 'CUSTOMS_HOLD', 'kpi' => 'on_time_delivery_rate'],
+        'GROUP_B' => ['label' => 'Group B · Asia → North America', 'threshold_hours' => 18, 'exception' => 'WEATHER_DELAY', 'kpi' => 'average_delay_duration'],
+        'GROUP_C' => ['label' => 'Group C · Southeast Asia → Australia', 'threshold_hours' => 24, 'exception' => 'DOCUMENTATION_ISSUE', 'kpi' => 'exception_resolution_time'],
     ],
     'delay' => [
         'low_max' => (float) env('DELAY_LOW_MAX_HOURS', 6),
-        'medium_max' => (float) env('DELAY_MEDIUM_MAX_HOURS', 18),
+        'medium_max' => (float) env('DELAY_MEDIUM_MAX_HOURS', 24),
     ],
     'global' => [
         'default_currency' => env('CARGOTRACE_DEFAULT_CURRENCY', 'USD'),

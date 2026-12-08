@@ -66,6 +66,7 @@ class ShipmentResource extends JsonResource
             'delay' => [
                 'is_delayed' => $this->isDelayed(),
                 'threshold_hours' => $this->delayThresholdHours(),
+                'exceeds_threshold' => $this->exceedsGroupThreshold(),
                 'hours' => $this->delay_hours,
                 'severity' => $this->delay_severity?->value,
                 'reason' => $this->delay_reason,

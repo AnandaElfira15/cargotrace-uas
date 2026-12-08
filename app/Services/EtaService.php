@@ -8,9 +8,11 @@ use App\Models\Shipment;
 use Carbon\CarbonInterface;
 
 /**
- * Deterministic ETA / delay rules (no AI/ML).
+ * Deterministic ETA / delay rules (no AI/ML), following the project brief.
  *  delay = max(0, ETA - expected arrival)   (ETA = actual arrival once delivered)
- *  0 < delay <= low_max => LOW ; <= medium_max => MEDIUM ; > medium_max => HIGH
+ *  delay > 0 => delayed
+ *  0 < delay <= 6 h => LOW ; > 6 h and <= 24 h => MEDIUM ; > 24 h => HIGH
+ * The group threshold (12/18/24 h) is a per-shipment parameter reported alongside the delay.
  */
 class EtaService
 {
@@ -22,37 +24,36 @@ class EtaService
         }
 
         $hours = round($expected->diffInMinutes($eta, true) / 60, 2);
-        $scenario = $scenarioGroup ? config('cargotrace.scenarios.'.$scenarioGroup, []) : [];
-        $low = (float) ($scenario['low_max'] ?? config('cargotrace.delay.low_max'));
-        $threshold = (float) ($scenario['threshold_hours'] ?? config('cargotrace.delay.medium_max'));
-        $severity = match (true) {
-            $hours <= $low => Severity::Low,
-            $hours <= $threshold => Severity::Medium,
-            default => Severity::High,
-        };
-        $trigger = $hours >= $threshold ? 'reached' : 'not reached';
+        $severity = $this->severityFor($hours);
+        $low = $this->lowMax();
+        $high = $this->mediumMax();
+
+        $groupThreshold = $scenarioGroup
+            ? config('cargotrace.scenarios.'.$scenarioGroup.'.threshold_hours')
+            : null;
+        $thresholdNote = $groupThreshold !== null
+            ? sprintf('; group threshold: %s h, %s', $this->fmt((float) $groupThreshold), $hours >= (float) $groupThreshold ? 'reached' : 'not reached')
+            : '';
 
         $reason = sprintf(
-            'ETA %s is %s h after expected arrival %s => %s (scenario trigger: %s h, %s; severity: LOW <= %s h, MEDIUM <= %s h, HIGH > %s h).',
+            'ETA %s is %s h after expected arrival %s => delayed, %s (severity: LOW <= %s h, MEDIUM <= %s h, HIGH > %s h%s).',
             $eta->format('Y-m-d H:i'), $this->fmt($hours), $expected->format('Y-m-d H:i'),
-            $severity->value, $this->fmt($threshold), $trigger, $this->fmt($low), $this->fmt($threshold), $this->fmt($threshold),
+            $severity->value, $this->fmt($low), $this->fmt($high), $this->fmt($high), $thresholdNote,
         );
 
         return ['hours' => $hours, 'severity' => $severity, 'reason' => $reason];
     }
 
+    /** $scenarioGroup is accepted for backward compatibility; severity bands are the same for every group. */
     public function severityFor(float $hours, ?string $scenarioGroup = null): ?Severity
     {
         if ($hours <= 0) {
             return null;
         }
 
-        $scenario = $scenarioGroup ? config('cargotrace.scenarios.'.$scenarioGroup, []) : [];
-        $low = (float) ($scenario['low_max'] ?? config('cargotrace.delay.low_max'));
-        $threshold = (float) ($scenario['threshold_hours'] ?? config('cargotrace.delay.medium_max'));
         return match (true) {
-            $hours <= $low => Severity::Low,
-            $hours <= $threshold => Severity::Medium,
+            $hours <= $this->lowMax() => Severity::Low,
+            $hours <= $this->mediumMax() => Severity::Medium,
             default => Severity::High,
         };
     }
@@ -74,6 +75,16 @@ class EtaService
         $shipment->delay_reason = $result['reason'];
 
         return $shipment;
+    }
+
+    private function lowMax(): float
+    {
+        return (float) config('cargotrace.delay.low_max', 6);
+    }
+
+    private function mediumMax(): float
+    {
+        return (float) config('cargotrace.delay.medium_max', 24);
     }
 
     private function fmt(float $v): string

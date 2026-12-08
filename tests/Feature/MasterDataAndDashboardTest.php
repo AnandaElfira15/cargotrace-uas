@@ -53,12 +53,13 @@ class MasterDataAndDashboardTest extends TestCase
 
         $d = app(DashboardService::class)->build(User::factory()->admin()->create());
 
+        // Brief rule: any ETA later than expected arrival counts as delayed (8 h and 30 h shipments).
         $this->assertSame(5, $d['kpi']['total']);
         $this->assertSame(3, $d['kpi']['in_transit']);
         $this->assertSame(2, $d['kpi']['delivered']);
-        $this->assertSame(1, $d['kpi']['delayed']);
-        $this->assertSame(100.0, $d['kpi']['on_time_rate']);
-        $this->assertSame(20.0, $d['kpi']['delay_rate']);
+        $this->assertSame(2, $d['kpi']['delayed']);
+        $this->assertSame(50.0, $d['kpi']['on_time_rate']);
+        $this->assertSame(40.0, $d['kpi']['delay_rate']);
         $this->assertSame(3, $d['byStatus']['In Transit']);
         $this->assertCount(8, $d['weekly']);
         $this->assertSame(30.0, (float) $d['priority']->first()->delay_hours);

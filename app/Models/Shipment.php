@@ -86,46 +86,38 @@ class Shipment extends Model
         return $this->hasMany(ShipmentException::class);
     }
 
+    /** Group parameter (12/18/24 h). Reported in the API and used for escalation, not for the delayed flag. */
     public function delayThresholdHours(): float
     {
         return (float) config('cargotrace.scenarios.'.$this->scenario_group.'.threshold_hours', config('cargotrace.delay.medium_max', 18));
     }
 
+    /** Brief rule: if ETA > expected arrival, the shipment is delayed. */
     public function isDelayed(): bool
     {
-        return $this->delay_hours >= $this->delayThresholdHours()
+        return $this->delay_hours > 0
             && $this->status !== ShipmentStatus::Cancelled;
     }
 
-    /** Scope shipments whose scenario-specific delay threshold has been reached. */
+    /** True once the delay has reached the shipment's group threshold (12/18/24 h). */
+    public function exceedsGroupThreshold(): bool
+    {
+        return $this->delay_hours >= $this->delayThresholdHours();
+    }
+
+    /** Scope shipments whose ETA is later than the expected arrival. */
     public function scopeDelayed(Builder $query): Builder
     {
         return $query->where('status', '!=', ShipmentStatus::Cancelled->value)
-            ->where(function (Builder $group) {
-                foreach (config('cargotrace.scenarios', []) as $key => $scenario) {
-                    $threshold = (float) ($scenario['threshold_hours'] ?? config('cargotrace.delay.medium_max', 18));
-                    $group->orWhere(function (Builder $part) use ($key, $threshold) {
-                        $part->where('scenario_group', $key)->where('delay_hours', '>=', $threshold);
-                    });
-                }
-            });
+            ->where('delay_hours', '>', 0);
     }
 
-    /** Scope shipments that have not reached their scenario-specific delay threshold. */
+    /** Scope shipments that are on time (or cancelled). */
     public function scopeNotDelayed(Builder $query): Builder
     {
         return $query->where(function (Builder $group) {
-            $group->where('status', ShipmentStatus::Cancelled->value);
-            foreach (config('cargotrace.scenarios', []) as $key => $scenario) {
-                $threshold = (float) ($scenario['threshold_hours'] ?? config('cargotrace.delay.medium_max', 18));
-                $group->orWhere(function (Builder $part) use ($key, $threshold) {
-                    $part->where('scenario_group', $key)->where('delay_hours', '<', $threshold);
-                });
-            }
-            $fallback = (float) config('cargotrace.delay.medium_max', 18);
-            $group->orWhere(function (Builder $part) use ($fallback) {
-                $part->whereNull('scenario_group')->where('delay_hours', '<', $fallback);
-            });
+            $group->where('status', ShipmentStatus::Cancelled->value)
+                ->orWhere('delay_hours', '<=', 0);
         });
     }
 

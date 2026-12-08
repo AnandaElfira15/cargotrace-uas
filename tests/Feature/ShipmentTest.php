@@ -45,23 +45,30 @@ class ShipmentTest extends TestCase
         $this->assertDatabaseCount('shipment_items', 1);
     }
 
-    public function test_scenario_threshold_is_the_delay_trigger_boundary(): void
+    public function test_any_positive_delay_is_delayed_and_group_threshold_is_reported(): void
     {
-        $a = Shipment::factory()->create(['scenario_group' => 'GROUP_A', 'delay_hours' => 11.99]);
-        $b = Shipment::factory()->create(['scenario_group' => 'GROUP_B', 'delay_hours' => 17.99]);
-        $c = Shipment::factory()->create(['scenario_group' => 'GROUP_C', 'delay_hours' => 23.99]);
-        $aTriggered = Shipment::factory()->create(['scenario_group' => 'GROUP_A', 'delay_hours' => 12]);
-        $bTriggered = Shipment::factory()->create(['scenario_group' => 'GROUP_B', 'delay_hours' => 18]);
-        $cTriggered = Shipment::factory()->create(['scenario_group' => 'GROUP_C', 'delay_hours' => 24]);
+        $a = Shipment::factory()->create(['scenario_group' => 'GROUP_A', 'delay_hours' => 3]);
+        $b = Shipment::factory()->create(['scenario_group' => 'GROUP_B', 'delay_hours' => 0.5]);
+        $onTime = Shipment::factory()->create(['scenario_group' => 'GROUP_C', 'delay_hours' => 0]);
 
-        $this->assertFalse($a->isDelayed());
-        $this->assertFalse($b->isDelayed());
-        $this->assertFalse($c->isDelayed());
-        $this->assertTrue($aTriggered->isDelayed());
-        $this->assertTrue($bTriggered->isDelayed());
-        $this->assertTrue($cTriggered->isDelayed());
-        $this->assertSame(3, Shipment::query()->delayed()->count());
-        $this->assertSame(3, Shipment::query()->notDelayed()->count());
+        $this->assertTrue($a->isDelayed());
+        $this->assertTrue($b->isDelayed());
+        $this->assertFalse($onTime->isDelayed());
+
+        // below the group threshold: delayed, but threshold not reached
+        $this->assertFalse($a->exceedsGroupThreshold());
+        $this->assertFalse($b->exceedsGroupThreshold());
+
+        // exactly at each group's threshold (12/18/24 h)
+        foreach ([['GROUP_A', 12], ['GROUP_B', 18], ['GROUP_C', 24]] as [$group, $hours]) {
+            $shipment = Shipment::factory()->create(['scenario_group' => $group, 'delay_hours' => $hours]);
+            $this->assertTrue($shipment->isDelayed());
+            $this->assertTrue($shipment->exceedsGroupThreshold());
+            $this->assertSame((float) $hours, $shipment->delayThresholdHours());
+        }
+
+        $this->assertSame(5, Shipment::query()->delayed()->count());
+        $this->assertSame(1, Shipment::query()->notDelayed()->count());
     }
 
     public function test_all_three_scenario_routes_are_supported_and_validated(): void

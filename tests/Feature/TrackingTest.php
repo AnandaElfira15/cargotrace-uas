@@ -124,7 +124,7 @@ class TrackingTest extends TestCase
         $this->assertNull($s->fresh()->delay_severity);
     }
 
-    public function test_delay_notification_waits_until_the_scenario_threshold_is_reached(): void
+    public function test_delay_notification_is_sent_as_soon_as_eta_passes_expected_arrival(): void
     {
         $expected = now()->addDays(10)->startOfMinute();
         $shipment = Shipment::factory()->status(ShipmentStatus::InTransit)->create([
@@ -137,14 +137,12 @@ class TrackingTest extends TestCase
         $this->event($shipment, 'CHECKPOINT', now()->subMinute(), [
             'estimated_arrival' => $expected->copy()->addHours(17)->toDateTimeString(),
         ])->assertCreated();
-        $this->assertEquals(17.0, $shipment->fresh()->delay_hours);
-        $this->assertFalse($shipment->fresh()->isDelayed());
-        $this->assertDatabaseMissing('notifications', ['user_id' => $shipment->customer_id, 'type' => 'delay']);
 
-        $this->event($shipment, 'CHECKPOINT', now(), [
-            'estimated_arrival' => $expected->copy()->addHours(18)->toDateTimeString(),
-        ])->assertCreated();
-        $this->assertTrue($shipment->fresh()->isDelayed());
+        $fresh = $shipment->fresh();
+        $this->assertEquals(17.0, $fresh->delay_hours);
+        $this->assertTrue($fresh->isDelayed());
+        $this->assertFalse($fresh->exceedsGroupThreshold()); // Group B threshold is 18 h
+        $this->assertSame('MEDIUM', $fresh->delay_severity->value);
         $this->assertDatabaseHas('notifications', ['user_id' => $shipment->customer_id, 'type' => 'delay']);
     }
 

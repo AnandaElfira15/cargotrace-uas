@@ -29,9 +29,17 @@ class EtaServiceTest extends TestCase
         }
     }
 
-    public function test_severity_bands_follow_the_documented_rule(): void
+    public function test_any_eta_after_expected_arrival_is_a_delay(): void
     {
-        config(['cargotrace.delay.low_max' => 6, 'cargotrace.delay.medium_max' => 24]);
+        $expected = Carbon::parse('2026-12-01 10:00');
+        $result = $this->eta()->calculate($expected, $expected->copy()->addMinutes(30), 'GROUP_A');
+
+        $this->assertSame(0.5, $result['hours']);
+        $this->assertSame(Severity::Low, $result['severity']);
+    }
+
+    public function test_severity_bands_follow_the_brief(): void
+    {
         $e = $this->eta();
 
         $this->assertSame(Severity::Low, $e->severityFor(0.5));
@@ -42,26 +50,39 @@ class EtaServiceTest extends TestCase
         $this->assertNull($e->severityFor(0));
     }
 
+    public function test_severity_bands_are_configurable(): void
+    {
+        config(['cargotrace.delay.low_max' => 4, 'cargotrace.delay.medium_max' => 10]);
+        $e = $this->eta();
+
+        $this->assertSame(Severity::Low, $e->severityFor(4));
+        $this->assertSame(Severity::Medium, $e->severityFor(10));
+        $this->assertSame(Severity::High, $e->severityFor(10.01));
+    }
+
     public function test_calculate_returns_hours_severity_and_reason_with_values_used(): void
     {
         $expected = Carbon::parse('2026-12-01 10:00');
-        $result = $this->eta()->calculate($expected, $expected->copy()->addHours(30));
+        $result = $this->eta()->calculate($expected, $expected->copy()->addHours(30), 'GROUP_A');
 
         $this->assertSame(30.0, $result['hours']);
         $this->assertSame(Severity::High, $result['severity']);
         $this->assertStringContainsString('30 h after expected arrival', $result['reason']);
         $this->assertStringContainsString('HIGH', $result['reason']);
+        $this->assertStringContainsString('group threshold: 12 h, reached', $result['reason']);
     }
 
-    public function test_each_group_uses_its_own_delay_threshold(): void
+    public function test_severity_is_the_same_for_every_group_while_thresholds_differ(): void
     {
         $e = $this->eta();
 
-        $this->assertSame(Severity::Medium, $e->severityFor(10, 'GROUP_A'));
-        $this->assertSame(Severity::High, $e->severityFor(13, 'GROUP_A'));
-        $this->assertSame(Severity::Medium, $e->severityFor(17, 'GROUP_B'));
-        $this->assertSame(Severity::High, $e->severityFor(19, 'GROUP_B'));
-        $this->assertSame(Severity::Medium, $e->severityFor(23, 'GROUP_C'));
-        $this->assertSame(Severity::High, $e->severityFor(25, 'GROUP_C'));
+        foreach (['GROUP_A', 'GROUP_B', 'GROUP_C'] as $group) {
+            $this->assertSame(Severity::Medium, $e->severityFor(13, $group));
+            $this->assertSame(Severity::High, $e->severityFor(25, $group));
+        }
+
+        $this->assertSame(12.0, (float) config('cargotrace.scenarios.GROUP_A.threshold_hours'));
+        $this->assertSame(18.0, (float) config('cargotrace.scenarios.GROUP_B.threshold_hours'));
+        $this->assertSame(24.0, (float) config('cargotrace.scenarios.GROUP_C.threshold_hours'));
     }
 }
