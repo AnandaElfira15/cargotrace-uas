@@ -19,7 +19,7 @@ and the system detects delays with deterministic rules and surfaces exceptions o
 
 CargoTrace is designed as a global shipment visibility platform. Demo data covers intercontinental corridors across Asia, Europe, North America and Australia, focused on sea freight. Locations store country, ISO country code, continent, IANA timezone and coordinates; Leaflet opens at a world view and plots shipment routes across regions.
 
-All three UAS group scenarios are supported in the same application. Each shipment stores its own `scenario_group`, and the backend uses that group's threshold to trigger delayed status, notifications, filters and dashboard counts.
+All three UAS group scenarios are supported in the same application. Each shipment stores its own `scenario_group`, and the backend reports the group delay threshold (12/18/24 hours) alongside the delay. A shipment is delayed as soon as its ETA is later than its expected arrival, which drives delayed status, notifications, filters and dashboard counts.
 
 | Scenario | Corridor | Threshold | Main exception | Scenario KPI |
 |---|---|---:|---|---|
@@ -27,7 +27,7 @@ All three UAS group scenarios are supported in the same application. Each shipme
 | Group B | Asia → North America | 18 hours | `WEATHER_DELAY` | Average delay duration |
 | Group C | Southeast Asia → Australia | 24 hours | `DOCUMENTATION_ISSUE` | Exception resolution time |
 
-Delay bands are deterministic: 0–6 hours = LOW; above 6 hours through the selected group's threshold = MEDIUM; above that threshold = HIGH. The threshold is selected per shipment, not by one global `.env` value. Full API create/update requests and the web form require an explicit scenario selection; partial PATCH requests may retain the current group.
+Delay bands follow the brief: 0-6 hours = LOW; above 6 hours through 24 hours = MEDIUM; above 24 hours = HIGH. The group threshold (A: 12 h, B: 18 h, C: 24 h) is selected per shipment, not by one global `.env` value, and is returned by the API as `threshold_hours` and `exceeds_threshold`. Full API create/update requests and the web form require an explicit scenario selection; partial PATCH requests may retain the current group.
 
 ## Features
 
@@ -36,7 +36,7 @@ Delay bands are deterministic: 0–6 hours = LOW; above 6 hours through the sele
 - **Sea freight scope** — all shipments travel by **sea**. Carriers operate sea routes and the shipment form only offers sea carriers and ports; the server rejects any other transport mode. The data model keeps a `transport_mode` column so air or land can be added later.
 - **Shipment lifecycle** `CREATED → BOOKED → PICKED_UP → IN_TRANSIT → DELIVERED` (+ `CANCELLED` before pickup). Transitions are validated in `ShipmentStatus` / `TrackingService`; status can never be set through the shipment form or API payload.
 - **Tracking events & timeline** — historical, never overwritten; chronology validation; exception events are styled differently; current location = newest event with coordinates.
-- **ETA / delay rules** — `delay = ETA − expected arrival`; 0–6h LOW, >6h through the selected scenario threshold MEDIUM, above threshold HIGH. Group thresholds are 12/18/24 hours for A/B/C. A shipment is counted as delayed at or above its selected 12/18/24-hour threshold; a positive delay below that threshold is still stored but does not trigger a delayed status. The shipment page shows the reason and values used.
+- **ETA / delay rules** - `delay = ETA - expected arrival`. A shipment is **delayed when its ETA is later than its expected arrival** (delay > 0). Severity: 0-6 h LOW, >6-24 h MEDIUM, >24 h HIGH. Group thresholds (12/18/24 h for A/B/C) are reported as `threshold_hours` and `exceeds_threshold`. The shipment page shows the reason and values used.
 - **Exception management** — types `CUSTOMS_HOLD, WEATHER_DELAY, PORT_CONGESTION, DAMAGED, MISROUTED, DOCUMENTATION_ISSUE`, severity, status `OPEN → INVESTIGATING → RESOLVED`, detection and resolution timestamps.
 - **Map** — Leaflet + OpenStreetMap, markers for origin, destination and tracking points with popups, OSM attribution shown.
 - **External API** — Open-Meteo **geocoding** (location form: look up coordinates) and **weather** (current weather at the shipment's location; informational only, *not* a delay prediction). Uses Laravel HTTP Client, handles timeouts, error responses and empty data. No API key needed; URLs/timeouts live in `.env`.

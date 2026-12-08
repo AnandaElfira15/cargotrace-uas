@@ -26,7 +26,7 @@
             <dt>Expected arrival</dt><dd>{{ $shipment->expected_arrival->copy()->timezone($shipment->destination->timezone ?: 'UTC')->format('d M Y H:i') }} {{ $shipment->destination->timezone ?: 'UTC' }}</dd>
             <dt>Estimated arrival</dt><dd>{{ $shipment->estimated_arrival?->copy()->timezone($shipment->destination->timezone ?: 'UTC')->format('d M Y H:i') ?? '—' }} {{ $shipment->estimated_arrival ? ($shipment->destination->timezone ?: 'UTC') : '' }}</dd>
             @if ($shipment->actual_arrival)<dt>Actual arrival</dt><dd>{{ $shipment->actual_arrival->copy()->timezone($shipment->destination->timezone ?: 'UTC')->format('d M Y H:i') }} {{ $shipment->destination->timezone ?: 'UTC' }}</dd>@endif
-            <dt>Delay</dt><dd>@if ($shipment->isDelayed()){{ rtrim(rtrim(number_format($shipment->delay_hours, 2), '0'), '.') }} h @include('partials.pill', ['v' => $shipment->delay_severity])@elseif($shipment->delay_hours > 0)Below threshold · {{ rtrim(rtrim(number_format($shipment->delay_hours, 2), '0'), '.') }} h@else On time @endif</dd>
+            <dt>Delay</dt><dd>@if ($shipment->isDelayed()){{ rtrim(rtrim(number_format($shipment->delay_hours, 2), '0'), '.') }} h @include('partials.pill', ['v' => $shipment->delay_severity])@else On time @endif</dd>
             <dt>Current location</dt><dd>{{ $current ? ($current->location_name ?: 'Unnamed').' · '.number_format($current->latitude, 3).', '.number_format($current->longitude, 3).' · '.$current->occurred_at->format('d M H:i') : '—' }}</dd>
             <dt>Weather there</dt><dd id="weather" class="sub">Loading…</dd>
         </dl>
