@@ -1,10 +1,10 @@
-# CargoTrace — Global Shipment Visibility & Tracking Platform
+﻿# CargoTrace â€” Global Shipment Visibility & Tracking Platform
 
 CargoTrace is a Laravel 12 + MySQL web application and REST API for tracking shipments from origin to destination. Administrators and logistics operators manage shipments and tracking events, while customers monitor their own cargo through shipment details, timelines, ETA information, and route maps.
 
 The system evaluates shipment delays using deterministic business rules and helps operators monitor shipment exceptions through a centralized dashboard.
 
-*Web Programming 2 — UAS Final Project.*
+*Web Programming 2 â€” UAS Final Project.*
 
 ## Problem & Solution
 
@@ -25,9 +25,9 @@ The application supports three UAS group scenarios in one system. Each shipment 
 
 | Scenario | Corridor                   | Group Threshold | Main Exception        | Scenario KPI              |
 | -------- | -------------------------- | --------------: | --------------------- | ------------------------- |
-| Group A  | Southeast Asia → Europe    |        12 hours | `CUSTOMS_HOLD`        | On-time delivery rate     |
-| Group B  | Asia → North America       |        18 hours | `WEATHER_DELAY`       | Average delay duration    |
-| Group C  | Southeast Asia → Australia |        24 hours | `DOCUMENTATION_ISSUE` | Exception resolution time |
+| Group A  | Southeast Asia â†’ Europe    |        12 hours | `CUSTOMS_HOLD`        | On-time delivery rate     |
+| Group B  | Asia â†’ North America       |        18 hours | `WEATHER_DELAY`       | Average delay duration    |
+| Group C  | Southeast Asia â†’ Australia |        24 hours | `DOCUMENTATION_ISSUE` | Exception resolution time |
 
 There is no separate Regional scenario in the current application.
 
@@ -43,7 +43,7 @@ Delay severity is classified as follows:
 
 | Delay Duration               | Severity |
 | ---------------------------- | -------- |
-| 0–6 hours                    | LOW      |
+| 0â€“6 hours                    | LOW      |
 | More than 6 through 24 hours | MEDIUM   |
 | More than 24 hours           | HIGH     |
 
@@ -61,20 +61,20 @@ Full API create/update requests and the web shipment form require an explicit sc
 
 ## Features
 
-- **Global Display Preferences** — Country profile, English/Indonesian language switch, display-currency selector, and live clock using the selected IANA timezone. Currency selection is display metadata only; financial transactions and currency conversion are outside the UAS scope.
-- **Roles & Permissions** — Administrator, Logistics Operator, and Customer roles. Access is enforced on the server through policies, middleware, and form requests.
-- **Sea Freight Scope** — All current shipments use sea transportation. Carriers operate sea routes, and shipment forms offer sea carriers and ports. The server validates the supported transport mode. The `transport_mode` database column allows other modes to be considered in future development.
-- **Shipment Lifecycle** — `CREATED → BOOKED → PICKED_UP → IN_TRANSIT → DELIVERED`, with `CANCELLED` allowed before pickup. Transitions are validated through `ShipmentStatus` and `TrackingService`. Shipment status cannot be changed directly through the shipment form or API payload.
-- **Tracking Events & Timeline** — Historical tracking events are preserved, with chronology validation. Exception events are visually distinguished, and the current shipment location is determined from the latest tracking event containing coordinates.
-- **ETA & Delay Monitoring** — Calculates the difference between ETA and expected arrival, classifies delay severity, and displays the values used in the calculation.
-- **Exception Management** — Supports `CUSTOMS_HOLD`, `WEATHER_DELAY`, `PORT_CONGESTION`, `DAMAGED`, `MISROUTED`, and `DOCUMENTATION_ISSUE`, with severity, status, detection time, and resolution time. Exception statuses follow `OPEN → INVESTIGATING → RESOLVED`.
-- **Tracking Map** — Leaflet and OpenStreetMap display origin, destination, and tracking points with map markers and popups. OpenStreetMap attribution is displayed.
-- **External API Integration** — Open-Meteo geocoding is used to look up location coordinates, while its weather endpoint provides current weather information for a shipment location. Weather data is informational and is not used to predict shipment delays. Integration uses Laravel HTTP Client and handles timeouts, error responses, and empty data. No API key is required; URLs and timeouts are configurable through `.env`.
-- **Dashboard & KPIs** — Displays shipment totals, in-transit shipments, delivered shipments, delayed shipments, open exceptions, and on-time delivery rate. Charts summarize shipment status, carriers, weekly delays, and exception rates using database records.
-- **Search, Filtering & Sorting** — Server-side shipment search and filtering by shipment number, status, carrier, origin, destination, date range, and delay status, with pagination.
-- **Notifications** — In-app notifications for new shipments, status changes, delays, and exceptions.
-- **Audit Logs** — Records important activities, including actor, action, time, entity, and old/new values.
-- **REST API** — Sanctum token authentication, JSON validation errors, consistent error responses, and pagination.
+- **Global Display Preferences** â€” Country profile, English/Indonesian language switch, display-currency selector, and live clock using the selected IANA timezone. Currency selection is display metadata only; financial transactions and currency conversion are outside the UAS scope.
+- **Roles & Permissions** â€” Administrator, Logistics Operator, and Customer roles. Access is enforced on the server through policies, middleware, and form requests.
+- **Sea Freight Scope** â€” All current shipments use sea transportation. Carriers operate sea routes, and shipment forms offer sea carriers and ports. The server validates the supported transport mode. The `transport_mode` database column allows other modes to be considered in future development.
+- **Shipment Lifecycle** â€” `CREATED â†’ BOOKED â†’ PICKED_UP â†’ IN_TRANSIT â†’ DELIVERED`, with `CANCELLED` allowed before pickup. Transitions are validated through `ShipmentStatus` and `TrackingService`. Shipment status cannot be changed directly through the shipment form or API payload.
+- **Tracking Events & Timeline** â€” Historical tracking events are preserved, with chronology validation. Exception events are visually distinguished, and the current shipment location is determined from the latest tracking event containing coordinates.
+- **ETA & Delay Monitoring** â€” Calculates the difference between ETA and expected arrival, classifies delay severity, and displays the values used in the calculation.
+- **Exception Management** â€” Supports `CUSTOMS_HOLD`, `WEATHER_DELAY`, `PORT_CONGESTION`, `DAMAGED`, `MISROUTED`, and `DOCUMENTATION_ISSUE`, with severity, status, detection time, and resolution time. Exception statuses follow `OPEN â†’ INVESTIGATING â†’ RESOLVED`.
+- **Tracking Map** â€” Leaflet and OpenStreetMap display origin, destination, and tracking points with map markers and popups. OpenStreetMap attribution is displayed.
+- **External API Integration** â€” Open-Meteo geocoding is used to look up location coordinates, while its weather endpoint provides current weather information for a shipment location. Weather data is informational and is not used to predict shipment delays. Integration uses Laravel HTTP Client and handles timeouts, error responses, and empty data. No API key is required; URLs and timeouts are configurable through `.env`.
+- **Dashboard & KPIs** â€” Displays shipment totals, in-transit shipments, delivered shipments, delayed shipments, open exceptions, and on-time delivery rate. Charts summarize shipment status, carriers, weekly delays, and exception rates using database records.
+- **Search, Filtering & Sorting** â€” Server-side shipment search and filtering by shipment number, status, carrier, origin, destination, date range, and delay status, with pagination.
+- **Notifications** â€” In-app notifications for new shipments, status changes, delays, and exceptions.
+- **Audit Logs** â€” Records important activities, including actor, action, time, entity, and old/new values.
+- **REST API** â€” Sanctum token authentication, JSON validation errors, consistent error responses, and pagination.
 
 ## Dokumentasi Screenshot
 
@@ -225,12 +225,12 @@ Configure the database connection in `.env`:
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=cargotrace
+DB_DATABASE=cargotrace_demo
 DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Create an empty MySQL database named `cargotrace` before running the migrations.
+Create an empty MySQL database named `cargotrace_demo` before running the migrations.
 
 For a **brand-new demo installation only**, run:
 
@@ -508,4 +508,12 @@ See [ATTRIBUTION.md](ATTRIBUTION.md) for libraries, external services, and AI-as
 
 Developed as a **Web Programming 2 Final Project (UAS)**.
 
-**Project:** CargoTrace — Global Shipment Visibility & Tracking Platform
+**Project:** CargoTrace â€” Global Shipment Visibility & Tracking Platform
+
+
+## AI Assistance & Development Tools
+
+- **ChatGPT (OpenAI):** Used to assist with planning, understanding requirements, debugging, code review, and documentation.
+- **CloudAI:** Used as an additional AI-assisted development and problem-solving tool.
+
+These tools supported the development process and are not integrated runtime features of CargoTrace.
