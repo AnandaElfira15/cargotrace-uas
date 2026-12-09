@@ -45,23 +45,49 @@
 @endsection
 @push('scripts')
 <script>
+
 document.getElementById('geo-btn').addEventListener('click', function () {
-    // Search by city only (the geocoder matches place names, so "City Country" finds nothing); the country is used to pick the right hit.
     var country = document.getElementById('loc-country').value.trim().toLowerCase();
     var q = document.getElementById('loc-city').value.trim() || document.getElementById('loc-name').value;
     var msg = document.getElementById('geo-msg');
-    if (q.trim().length < 2) { msg.textContent = 'Enter a city or name first.'; return; }
-    msg.textContent = 'Searching…';
-    fetch(@json(route('lookup.geocode')) + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+
+    var tr = window.CargoTraceI18n.t;
+
+    if (q.trim().length < 2) {
+        msg.textContent = tr('Enter a city or name first.', 'Masukkan kota atau nama terlebih dahulu.');
+        return;
+    }
+
+    msg.textContent = tr('Searching…', 'Sedang mencari…');
+
+    fetch(@json(route('lookup.geocode')) + '?q=' + encodeURIComponent(q), {
+        headers: { 'Accept': 'application/json' }
+    })
         .then(function (r) { return r.json(); })
         .then(function (j) {
-            if (!j.ok) { msg.textContent = j.error || 'Geocoding failed. Enter coordinates manually.'; return; }
-            if (!j.results.length) { msg.textContent = 'No results found. Enter coordinates manually.'; return; }
-            var r = j.results.filter(function (x) { return country && (x.country || '').toLowerCase() === country; })[0] || j.results[0];
-            document.getElementById('loc-lat').value = r.latitude; document.getElementById('loc-lng').value = r.longitude;
-            msg.textContent = 'Filled from: ' + r.name + (r.region ? ', ' + r.region : '') + ', ' + r.country;
+            if (!j.ok) {
+                msg.textContent = j.error || tr('Geocoding failed. Enter coordinates manually.', 'Pencarian lokasi gagal. Masukkan koordinat secara manual.');
+                return;
+            }
+
+            if (!j.results.length) {
+                msg.textContent = tr('No results found. Enter coordinates manually.', 'Tidak ada hasil. Masukkan koordinat secara manual.');
+                return;
+            }
+
+            var r = j.results.filter(function (x) {
+                return country && (x.country || '').toLowerCase() === country;
+            })[0] || j.results[0];
+
+            document.getElementById('loc-lat').value = r.latitude;
+            document.getElementById('loc-lng').value = r.longitude;
+
+            msg.textContent = tr('Filled from:', 'Diisi dari:') + ' ' +
+                r.name + (r.region ? ', ' + r.region : '') + ', ' + r.country;
         })
-        .catch(function () { msg.textContent = 'Geocoding service unreachable. Enter coordinates manually.'; });
+        .catch(function () {
+            msg.textContent = tr('Geocoding service unreachable. Enter coordinates manually.', 'Layanan pencarian lokasi tidak dapat dijangkau. Masukkan koordinat secara manual.');
+        });
 });
 </script>
 @endpush

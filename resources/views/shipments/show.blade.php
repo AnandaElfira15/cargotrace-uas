@@ -92,11 +92,11 @@
                 </select>
                 <div class="sub">Only valid next steps are listed; the server validates the transition.</div></div>
             <div><label>Occurred at</label><input type="datetime-local" name="occurred_at" value="{{ old('occurred_at', now()->format('Y-m-d\TH:i')) }}" required></div>
-            <div><label>Location (master data)</label><select name="location_id"><option value="">— custom / none —</option>@foreach ($locations as $l)<option value="{{ $l->id }}" @selected(old('location_id') == $l->id)>{{ $l->name }}</option>@endforeach</select></div>
+            <div><label>Location (master data)</label><select id="tracking-location" name="location_id"><option value="">— custom / none —</option>@foreach ($locations as $l)<option value="{{ $l->id }}" data-city="{{ $l->city }}" data-country="{{ $l->country }}" @selected(old('location_id') == $l->id)>{{ $l->name }}</option>@endforeach</select></div>
             <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr">
-                <div><label>Place name</label><input name="location_name" value="{{ old('location_name') }}"></div>
-                <div><label>Latitude</label><input type="number" step="any" name="latitude" value="{{ old('latitude') }}"></div>
-                <div><label>Longitude</label><input type="number" step="any" name="longitude" value="{{ old('longitude') }}"></div>
+                <div><label>Place name</label><input id="tracking-place" name="location_name" value="{{ old('location_name') }}" autocomplete="off"></div>
+                <div><label>Latitude</label><input id="tracking-lat" type="number" step="any" name="latitude" value="{{ old('latitude') }}"></div>
+                <div><label>Longitude</label><input id="tracking-lng" type="number" step="any" name="longitude" value="{{ old('longitude') }}"></div>
             </div>
             <div><label>New ETA (optional)</label><input type="datetime-local" name="estimated_arrival" value="{{ old('estimated_arrival') }}"></div>
             <div><label>Description</label><textarea name="description" rows="2">{{ old('description') }}</textarea></div>
@@ -129,6 +129,84 @@ window.addEventListener('load', function () {
         var map = CargoMap.create('map'), bounds = [];
         CargoMap.draw(map, @json($map), bounds);
         CargoMap.fit(map, bounds);
+    }
+    // Auto-fill tracking coordinates from place name
+    var tr = window.CargoTraceI18n
+        ? window.CargoTraceI18n.t
+        : function (english) { return english; };
+    var placeInput = document.getElementById('tracking-place');
+    var latInput = document.getElementById('tracking-lat');
+    var lngInput = document.getElementById('tracking-lng');
+    var geoTimer = null;
+    var geoRequest = 0;
+
+    if (placeInput && latInput && lngInput) {
+        var geoMessage = document.createElement('div');
+        geoMessage.className = 'sub';
+        geoMessage.setAttribute('aria-live', 'polite');
+        placeInput.parentElement.appendChild(geoMessage);
+
+        placeInput.addEventListener('input', function () {
+            clearTimeout(geoTimer);
+            var q = placeInput.value.trim();
+            var locationSelect = document.getElementById('tracking-location');
+            var selectedLocation = locationSelect && locationSelect.selectedOptions.length
+                ? locationSelect.selectedOptions[0]
+                : null;
+            var contextParts = selectedLocation
+                ? [selectedLocation.dataset.city, selectedLocation.dataset.country].filter(Boolean)
+                : [];
+
+            q += contextParts.length ? ', ' + contextParts.join(', ') : '';
+
+            var expectedCountry = selectedLocation
+                ? (selectedLocation.dataset.country || '')
+                : '';
+            var requestId = ++geoRequest;
+
+            if (q.length < 3) {
+                geoMessage.textContent = '';
+                return;
+            }
+
+            geoMessage.textContent = tr('Looking up coordinates...', 'Mencari koordinat...');
+
+            geoTimer = setTimeout(function () {
+                fetch(@json(route('lookup.geocode')) + '?q=' + encodeURIComponent(q), {
+                    headers: { 'Accept': 'application/json' }
+                })
+                .then(function (r) { return r.json(); })
+                .then(function (j) {
+                    if (requestId !== geoRequest) return;
+
+                    if (!j.ok || !j.results || !j.results.length) {
+                        geoMessage.textContent = tr('Coordinates were not found. Enter them manually if needed.', 'Koordinat tidak ditemukan. Isi manual jika diperlukan.');
+                        return;
+                    }
+
+                    var result = expectedCountry
+                        ? j.results.find(function (item) {
+                            return (item.country || '').toLowerCase() === expectedCountry.toLowerCase();
+                        })
+                        : j.results[0];
+
+                    if (!result) {
+                        geoMessage.textContent = tr('No matching place was found in the selected location country.', 'Tempat tidak ditemukan di negara lokasi yang dipilih.');
+                        return;
+                    }
+                    latInput.value = result.latitude;
+                    lngInput.value = result.longitude;
+
+                    geoMessage.textContent = tr('Coordinates filled from:', 'Koordinat terisi dari:') + ' ' + result.name +
+                        (result.region ? ', ' + result.region : '') +
+                        (result.country ? ', ' + result.country : '');
+                })
+                .catch(function () {
+                    if (requestId !== geoRequest) return;
+                    geoMessage.textContent = tr('Search failed. Check the connection or enter coordinates manually.', 'Pencarian gagal. Periksa koneksi atau isi koordinat manual.');
+                });
+            }, 600);
+        });
     }
     var el = document.getElementById('weather');
     fetch(@json(route('shipments.weather', $shipment)), { headers: { 'Accept': 'application/json' } })

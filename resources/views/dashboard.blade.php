@@ -2,7 +2,7 @@
 @section('title', 'Dashboard')
 @section('heading', 'Global Operations Dashboard')
 @section('subheading')
-Global shipment visibility across regions · scenario-based delay rules · {{ now()->utc()->format('d M Y, H:i') }} UTC
+Global shipment visibility across regions · scenario-based delay rules · {{ now()->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
 @endsection
 @section('actions')
     @can('create', App\Models\Shipment::class)<a class="btn" href="{{ route('shipments.create') }}">+ New Shipment</a>@endcan
@@ -254,25 +254,121 @@ Global shipment visibility across regions · scenario-based delay rules · {{ no
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
+
 window.addEventListener('load', function () {
     var status = @json($d['byStatus']), carriers = @json($d['byCarrier']), weekly = @json($d['weekly']), routes = @json($d['mapRoutes']);
     var G = '#2f6b4f', G2 = '#4f9a74', G3 = '#a9cfb8', A = '#e0a030', T = '#c8553d';
     var common = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } };
 
+    function tr(en, id) {
+        return window.CargoTraceI18n
+            ? window.CargoTraceI18n.t(en, id)
+            : en;
+    }
+
+    function statusLabel(key) {
+        var labels = {
+            CREATED: ['Created', 'Dibuat'],
+            BOOKED: ['Booked', 'Dipesan'],
+            PICKED_UP: ['Picked Up', 'Dijemput'],
+            IN_TRANSIT: ['In Transit', 'Dalam Perjalanan'],
+            DELIVERED: ['Delivered', 'Terkirim'],
+            CANCELLED: ['Cancelled', 'Dibatalkan']
+        };
+        var normalized = String(key).toUpperCase().replace(/[\s-]+/g, '_');
+        var pair = labels[normalized];
+        return pair ? tr(pair[0], pair[1]) : key;
+    }
+
+    var chartStatus, chartRate;
+
     if (window.Chart) {
-        new Chart(document.getElementById('chStatus'), { type: 'bar',
-            data: { labels: Object.keys(status), datasets: [{ data: Object.values(status), borderRadius: 5, backgroundColor: [G3, G3, G2, G, A, '#b9b5a6'] }] },
-            options: Object.assign({}, common, { scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } }) });
+        chartStatus = new Chart(document.getElementById('chStatus'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(status).map(statusLabel),
+                datasets: [{
+                    data: Object.values(status),
+                    borderRadius: 5,
+                    backgroundColor: [G3, G3, G2, G, A, '#b9b5a6']
+                }]
+            },
+            options: Object.assign({}, common, {
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 } },
+                    x: { grid: { display: false } }
+                }
+            })
+        });
 
-        new Chart(document.getElementById('chCarrier'), { type: 'bar',
-            data: { labels: carriers.map(function (c) { return c.name; }), datasets: [{ data: carriers.map(function (c) { return c.total; }), borderRadius: 5, backgroundColor: [G, G2, '#79b896', G3, '#cfe4d7'] }] },
-            options: Object.assign({}, common, { indexAxis: 'y', scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { grid: { display: false } } } }) });
+        new Chart(document.getElementById('chCarrier'), {
+            type: 'bar',
+            data: {
+                labels: carriers.map(function (c) { return c.name; }),
+                datasets: [{
+                    data: carriers.map(function (c) { return c.total; }),
+                    borderRadius: 5,
+                    backgroundColor: [G, G2, '#79b896', G3, '#cfe4d7']
+                }]
+            },
+            options: Object.assign({}, common, {
+                indexAxis: 'y',
+                scales: {
+                    x: { beginAtZero: true, ticks: { precision: 0 } },
+                    y: { grid: { display: false } }
+                }
+            })
+        });
 
-        new Chart(document.getElementById('chRate'), { type: 'line',
-            data: { labels: weekly.map(function (w) { return w.label; }), datasets: [
-                { label: 'Delay rate %', data: weekly.map(function (w) { return w.delay; }), borderColor: A, backgroundColor: A, tension: .3 },
-                { label: 'Exception rate %', data: weekly.map(function (w) { return w.exception; }), borderColor: T, backgroundColor: T, tension: .3 }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } }, scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return v + '%'; } } } } } });
+        chartRate = new Chart(document.getElementById('chRate'), {
+            type: 'line',
+            data: {
+                labels: weekly.map(function (w) { return w.label; }),
+                datasets: [
+                    {
+                        label: tr('Delay rate %', 'Tingkat keterlambatan %'),
+                        data: weekly.map(function (w) { return w.delay; }),
+                        borderColor: A,
+                        backgroundColor: A,
+                        tension: .3
+                    },
+                    {
+                        label: tr('Exception rate %', 'Tingkat pengecualian %'),
+                        data: weekly.map(function (w) { return w.exception; }),
+                        borderColor: T,
+                        backgroundColor: T,
+                        tension: .3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 10 }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function (v) { return v + '%'; }
+                        }
+                    }
+                }
+            }
+        });
+
+        window.addEventListener('cargotrace:language-change', function () {
+            chartStatus.data.labels = Object.keys(status).map(statusLabel);
+            chartStatus.update();
+
+            chartRate.data.datasets[0].label = tr('Delay rate %', 'Tingkat keterlambatan %');
+            chartRate.data.datasets[1].label = tr('Exception rate %', 'Tingkat pengecualian %');
+            chartRate.update();
+        });
     }
 
     if (window.L) {

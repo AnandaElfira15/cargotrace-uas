@@ -3,15 +3,17 @@
 CargoTrace is a PHP/Laravel + MySQL app, so it needs a host that runs PHP and a database. **Netlify cannot run it** (static sites only).
 This repo ships a `Dockerfile` that works on Railway, Render, Fly.io or any Docker host.
 
-## 0. Before you push to GitHub
+## 0. Repository and local setup
+
+The public source repository is [AnandaElfira15/cargotrace-uas](https://github.com/AnandaElfira15/cargotrace-uas). Clone it with:
 
 ```bash
-composer install            # generates composer.lock - commit it (the Docker build uses it)
-git init && git add . && git commit -m "Initial commit"
-git branch -M main
-git remote add origin https://github.com/<you>/cargotrace.git
-git push -u origin main     # repo can be Public
+git clone https://github.com/AnandaElfira15/cargotrace-uas.git
+cd cargotrace-uas
+composer install
 ```
+
+For changes in an existing clone, review `git status`, commit the intended files, and push to `main`. Do not run `git init` or replace the existing `origin` remote.
 `.env` is git-ignored; never commit secrets. Generate an app key once and keep it for the host:
 ```bash
 php artisan key:generate --show      # prints base64:...

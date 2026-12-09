@@ -1,76 +1,76 @@
-﻿
+
    PASS  Tests\Unit\EtaServiceTest
-  Γ£ô no delay when eta is not after expected arrival                                          0.14s  
-  Γ£ô any eta after expected arrival is a delay                                                0.01s  
-  Γ£ô severity bands follow the brief                                                          0.01s  
-  Γ£ô severity bands are configurable                                                          0.01s  
-  Γ£ô calculate returns hours severity and reason with values used                             0.01s  
-  Γ£ô severity is the same for every group while thresholds differ                             0.01s  
+  PASS no delay when eta is not after expected arrival                                          0.14s
+  PASS any eta after expected arrival is a delay                                                0.01s
+  PASS severity bands follow the brief                                                          0.01s
+  PASS severity bands are configurable                                                          0.01s
+  PASS calculate returns hours severity and reason with values used                             0.01s
+  PASS severity is the same for every group while thresholds differ                             0.01s
 
    PASS  Tests\Unit\ShipmentStatusTest
-  Γ£ô valid forward transitions                                                                0.01s  
-  Γ£ô invalid and backward transitions are rejected
-  Γ£ô terminal statuses have no exits
+  PASS valid forward transitions                                                                0.01s
+  PASS invalid and backward transitions are rejected
+  PASS terminal statuses have no exits
 
    PASS  Tests\Feature\AuthTest
-  Γ£ô guest is redirected to login                                                             0.11s  
-  Γ£ô user can login with valid credentials                                                    0.04s  
-  Γ£ô login fails with invalid credentials                                                     0.22s  
-  Γ£ô public registration always creates a customer                                            0.02s  
-  Γ£ô api login returns token and user endpoint works                                          0.03s  
-  Γ£ô api login with invalid credentials returns 422                                           0.23s  
-  Γ£ô api requires authentication                                                              0.01s  
-  Γ£ô api register creates customer and returns token                                          0.01s  
+  PASS guest is redirected to login                                                             0.11s
+  PASS user can login with valid credentials                                                    0.04s
+  PASS login fails with invalid credentials                                                     0.22s
+  PASS public registration always creates a customer                                            0.02s
+  PASS api login returns token and user endpoint works                                          0.03s
+  PASS api login with invalid credentials returns 422                                           0.23s
+  PASS api requires authentication                                                              0.01s
+  PASS api register creates customer and returns token                                          0.01s
 
    PASS  Tests\Feature\ExceptionTest
-  Γ£ô operator reports exception which appears on timeline and notifies                        0.04s  
-  Γ£ô exception validation                                                                     0.02s  
-  Γ£ô exception lifecycle and resolution time                                                  0.02s  
-  Γ£ô customer can view but not manage exceptions                                              0.02s  
-  Γ£ô customer cannot read exceptions of other customers                                       0.02s  
+  PASS operator reports exception which appears on timeline and notifies                        0.04s
+  PASS exception validation                                                                     0.02s
+  PASS exception lifecycle and resolution time                                                  0.02s
+  PASS customer can view but not manage exceptions                                              0.02s
+  PASS customer cannot read exceptions of other customers                                       0.02s
 
    PASS  Tests\Feature\LandingTest
-  Γ£ô guests see the public landing page with seo tags                                         0.02s  
-  Γ£ô logged in users are sent to the dashboard                                                0.01s  
-  Γ£ô sitemap and robots are served                                                            0.01s  
-  Γ£ô seed demo command is idempotent                                                          0.22s  
+  PASS guests see the public landing page with seo tags                                         0.02s
+  PASS logged in users are sent to the dashboard                                                0.01s
+  PASS sitemap and robots are served                                                            0.01s
+  PASS seed demo command is idempotent                                                          0.22s
 
    PASS  Tests\Feature\MasterDataAndDashboardTest
-  Γ£ô only admin can create carriers and locations via api                                     0.03s  
-  Γ£ô scenario destinations are available without running seeders                              0.01s  
-  Γ£ô dashboard numbers come from the database                                                 0.03s  
-  Γ£ô dashboard is scoped for customers                                                        0.02s  
-  Γ£ô notifications are private to their owner                                                 0.02s  
-  Γ£ô geocoding handles service failure gracefully                                             0.03s  
-  Γ£ô geocoding maps results and handles empty data                                            0.02s  
-  Γ£ô weather endpoint survives timeouts and respects access                                   0.03s  
+  PASS only admin can create carriers and locations via api                                     0.03s
+  PASS scenario destinations are available without running seeders                              0.01s
+  PASS dashboard numbers come from the database                                                 0.03s
+  PASS dashboard is scoped for customers                                                        0.02s
+  PASS notifications are private to their owner                                                 0.02s
+  PASS geocoding handles service failure gracefully                                             0.03s
+  PASS geocoding maps results and handles empty data                                            0.02s
+  PASS weather endpoint survives timeouts and respects access                                   0.03s
 
    PASS  Tests\Feature\ShipmentTest
-  Γ£ô operator can create shipment and initial event is recorded                               0.02s  
-  Γ£ô any positive delay is delayed and group threshold is reported                            0.02s  
-  Γ£ô all three scenario routes are supported and validated                                    0.05s  
-  Γ£ô carrier must match the transport mode                                                    0.03s  
-  Γ£ô unknown transport mode is rejected                                                       0.02s  
-  Γ£ô validation rejects bad data with 422                                                     0.02s  
-  Γ£ô status cannot be mass assigned on create or update                                       0.03s  
-  Γ£ô customer cannot create update or delete shipments                                        0.02s  
-  Γ£ô customer sees only their own shipments                                                   0.03s  
-  Γ£ô unknown shipment returns 404 json                                                        0.01s  
-  Γ£ô only admin can delete and only created or cancelled                                      0.02s  
-  Γ£ô search filter sort and pagination work on the server                                     0.04s  
-  Γ£ô web pages render for each role                                                           0.11s  
+  PASS operator can create shipment and initial event is recorded                               0.02s
+  PASS any positive delay is delayed and group threshold is reported                            0.02s
+  PASS all three scenario routes are supported and validated                                    0.05s
+  PASS carrier must match the transport mode                                                    0.03s
+  PASS unknown transport mode is rejected                                                       0.02s
+  PASS validation rejects bad data with 422                                                     0.02s
+  PASS status cannot be mass assigned on create or update                                       0.03s
+  PASS customer cannot create update or delete shipments                                        0.02s
+  PASS customer sees only their own shipments                                                   0.03s
+  PASS unknown shipment returns 404 json                                                        0.01s
+  PASS only admin can delete and only created or cancelled                                      0.02s
+  PASS search filter sort and pagination work on the server                                     0.04s
+  PASS web pages render for each role                                                           0.11s
 
    PASS  Tests\Feature\TrackingTest
-  Γ£ô full valid lifecycle keeps every event                                                   0.04s  
-  Γ£ô invalid status transition is rejected                                                    0.02s  
-  Γ£ô cannot go backwards or continue after terminal status                                    0.03s  
-  Γ£ô checkpoint requires picked up or in transit                                              0.02s  
-  Γ£ô event time must follow previous event and not be in the future                           0.03s  
-  Γ£ô validation of event payload                                                              0.02s  
-  Γ£ô customer cannot add tracking events                                                      0.02s  
-  Γ£ô new eta triggers delay rule and notifies customer                                        0.02s  
-  Γ£ô delay notification is sent as soon as eta passes expected arrival                        0.02s  
-  Γ£ô current location comes from latest event with coordinates                                0.02s  
+  PASS full valid lifecycle keeps every event                                                   0.04s
+  PASS invalid status transition is rejected                                                    0.02s
+  PASS cannot go backwards or continue after terminal status                                    0.03s
+  PASS checkpoint requires picked up or in transit                                              0.02s
+  PASS event time must follow previous event and not be in the future                           0.03s
+  PASS validation of event payload                                                              0.02s
+  PASS customer cannot add tracking events                                                      0.02s
+  PASS new eta triggers delay rule and notifies customer                                        0.02s
+  PASS delay notification is sent as soon as eta passes expected arrival                        0.02s
+  PASS current location comes from latest event with coordinates                                0.02s
 
   Tests:    57 passed (320 assertions)
   Duration: 2.25s

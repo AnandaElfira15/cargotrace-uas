@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Exceptions')
 @section('heading', 'Exceptions')
-@section('subheading', $exceptions->total().' exceptions Â· open and investigating first')
+@section('subheading', $exceptions->total().' exceptions · open and investigating first')
 @section('content')
 <form method="GET" class="card"><div class="filters">
     <div><label>Status</label><select name="status"><option value="">All</option>@foreach ($statuses as $s)<option value="{{ $s->value }}" @selected(($f['status'] ?? '') === $s->value)>{{ $s->value }}</option>@endforeach</select></div>
@@ -12,7 +12,7 @@
 <div class="card">
 @if ($exceptions->isEmpty())<div class="empty">No exceptions found.</div>@else
 <div class="table-wrap"><table>
-    <tr><th>Shipment</th><th>Type</th><th>Severity</th><th>Status</th><th>Detected</th><th>Waktu selesai</th><th>Waktu penyelesaian</th><th></th></tr>
+    <tr><th>Shipment</th><th>Type</th><th>Severity</th><th>Status</th><th>Detected</th><th>Resolved at</th><th>Resolution time</th><th></th></tr>
     @foreach ($exceptions as $ex)
     <tr>
         <td><a href="{{ route('shipments.show', $ex->shipment_id) }}#exceptions"><b>{{ $ex->shipment->shipment_number }}</b></a></td>
