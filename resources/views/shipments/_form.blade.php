@@ -16,7 +16,7 @@
         <div><label>Volume (CBM)</label><input type="number" step="0.01" min="0.01" name="volume_cbm" value="{{ old('volume_cbm', $shipment->volume_cbm) }}" required></div>
         <div><label>Expected departure</label><input type="datetime-local" name="expected_departure" value="{{ $dt('expected_departure') }}" required></div>
         <div><label>Expected arrival</label><input type="datetime-local" name="expected_arrival" value="{{ $dt('expected_arrival') }}" required></div>
-        <div><label>Estimated arrival (ETA)</label><input type="datetime-local" name="estimated_arrival" value="{{ $dt('estimated_arrival') }}"><div class="sub">Leave empty to use the expected arrival. The selected scenario threshold determines when a delay is flagged.</div></div>
+        <div><label>Estimated arrival (ETA)</label><input type="datetime-local" name="estimated_arrival" value="{{ $dt('estimated_arrival') }}"><div class="sub">Leave empty to use the expected arrival. The selected scenario threshold is reported alongside the delay. A delay is flagged whenever the ETA is later than the expected arrival.</div></div>
     </div>
 
     <div>
