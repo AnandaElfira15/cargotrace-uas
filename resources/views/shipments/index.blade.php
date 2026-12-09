@@ -48,6 +48,7 @@
         <td>{{ $s->customer->name }}</td>
         <td>{{ $s->origin->city }} → {{ $s->destination->city }}</td>
         <td>{{ $s->carrier->name }}</td>
+        <td>{{ ucwords(strtolower(str_replace('_', ' ', (string) $s->scenario_group))) }}</td>
         <td>@include('partials.pill', ['v' => $s->transport_mode])</td>
         <td>@include('partials.pill', ['v' => $s->status])</td>
         <td>{{ $s->expected_arrival->format('d M Y') }}</td>
