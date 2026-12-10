@@ -211,7 +211,7 @@ class DatabaseSeeder extends Seeder
     {
         return [
             'SEA' => [
-                'count' => 52, 'days' => 70, 'recent' => false, 'type' => 'PORT',
+                'count' => 8, 'days' => 70, 'recent' => false, 'type' => 'PORT',
                 'prep' => [36, 72], 'transit' => [22 * 24, 28 * 24], 'offset' => 24, 'delay' => [1, 40],
                 'weight' => [800, 24000], 'volume' => [8, 62],
                 'carriers' => [['Maersk Line', 'MAEU'], ['MSC', 'MSCU'], ['CMA CGM', 'CMDU'], ['Evergreen', 'EGLV'], ['ONE', 'ONEY']],
@@ -312,17 +312,7 @@ class DatabaseSeeder extends Seeder
             ['Port of Manzanillo', 'Manzanillo', 'Mexico', 19.0522, -104.3158],
             ['Port of San Antonio', 'San Antonio', 'Chile', -33.5930, -71.6120],
         ];
-        $globalAirports = [
-            ['Dubai International Airport', 'Dubai', 'United Arab Emirates', 25.2532, 55.3657],
-            ['O.R. Tambo International Airport', 'Johannesburg', 'South Africa', -26.1367, 28.2411],
-            ['São Paulo Guarulhos Airport', 'São Paulo', 'Brazil', -23.4356, -46.4731],
-            ['Chhatrapati Shivaji Maharaj Airport', 'Mumbai', 'India', 19.0896, 72.8656],
-            ['Mexico City International Airport', 'Mexico City', 'Mexico', 19.4361, -99.0719],
-            ['Santiago International Airport', 'Santiago', 'Chile', -33.3930, -70.7858],
-        ];
         $this->locations($globalPorts, 'PORT');
-        $this->locations($globalAirports, 'AIRPORT');
-
         foreach ([
             ['Atlas Ocean Freight', 'ATOF', 'SEA'],
             ['Meridian Global Shipping', 'MEGS', 'SEA'],
