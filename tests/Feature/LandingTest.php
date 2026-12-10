@@ -20,22 +20,37 @@ class LandingTest extends TestCase
 
     public function test_logged_in_users_are_sent_to_the_dashboard(): void
     {
-        $this->actingAs(User::factory()->create())->get('/')->assertRedirect('/dashboard');
+        $this->actingAs(User::factory()->create())
+            ->get('/')
+            ->assertRedirect('/dashboard');
     }
 
     public function test_sitemap_and_robots_are_served(): void
     {
-        $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml')->assertSee('/login', false);
-        $this->get('/robots.txt')->assertOk()->assertSee('Sitemap:', false);
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/xml')
+            ->assertSee('/login', false);
+
+        $this->get('/robots.txt')
+            ->assertOk()
+            ->assertSee('Sitemap:', false);
     }
 
     public function test_seed_demo_command_is_idempotent(): void
     {
-        $this->artisan('cargotrace:seed-demo')->assertSuccessful();
-        $count = \App\Models\Shipment::count();
-        $this->assertGreaterThan(50, $count);
+        $this->artisan('cargotrace:seed-demo')
+            ->assertSuccessful();
 
-        $this->artisan('cargotrace:seed-demo')->assertSuccessful();
+        $count = \App\Models\Shipment::count();
+
+        // CargoTrace uses 8 sea shipments.
+        $this->assertSame(8, $count);
+
+        // Running the seeder again must not duplicate shipments.
+        $this->artisan('cargotrace:seed-demo')
+            ->assertSuccessful();
+
         $this->assertSame($count, \App\Models\Shipment::count());
     }
 }
